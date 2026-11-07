@@ -57,7 +57,7 @@ models/                        Local checkpoints (ignored)
 results/                       Local experiment outputs (ignored)
 ```
 
-See [the design plan](docs/design.md), [evaluation plan](docs/evaluation.md),
+See [the three-person work plan](PLAN.md), [the design plan](docs/design.md), [evaluation plan](docs/evaluation.md),
 and [milestones](docs/roadmap.md). Start with the Week 6 checklist.
 
 ## Team workflow
