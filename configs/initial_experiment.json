@@ -1,0 +1,13 @@
+{
+  "status": "planning_only_not_connected_to_training",
+  "algorithm": "PPO",
+  "seed": 175,
+  "canvas": {"width": 8, "height": 8},
+  "initial_case": {"insertion_sequence": [10, 5, 15], "obstacles": []},
+  "curriculum": [
+    {"node_counts": [3], "obstacles": false},
+    {"node_counts": [3, 4, 5], "obstacles": true}
+  ],
+  "baselines": ["random", "rule_based"],
+  "targets": {"completion_rate": 0.8, "improvement_over_random_percentage_points": 20}
+}
