@@ -22,9 +22,33 @@ step-by-step visualization.
 
 ## Status
 
-Repository scaffold only. The environment, reward function, agents, training,
-evaluation, and renderer still need implementation. No trained model or results
-are included.
+The standalone diagram renderer is implemented. The environment, reward function,
+agents, training, evaluation, and episode playback still need implementation.
+No trained model or evaluation results are included.
+
+## Render example diagrams
+
+After setup, run `python -m rl_whiteboard.visualization.renderer` to save empty,
+three-node BST, and obstacle examples under `results/renderer/`.
+
+```python
+import matplotlib.pyplot as plt
+from rl_whiteboard.visualization.renderer import render_diagram
+
+fig = render_diagram(
+    {10: (4, 1), 5: (2, 3), 15: (6, 3)},
+    [(10, 5), (10, 15)],
+    obstacles=[(1, 1), (2, 2)],
+    output_path="results/my_bst.png",
+)
+plt.close(fig)
+```
+
+Coordinates are integer cell centers from 0 to 7, with row 0 at the top. Edges
+reference node keys as `(parent, child)`. The renderer displays the supplied
+snapshot without checking BST correctness or repairing invalid layouts, so it
+can also visualize failed episodes. Ivan's environment can supply these same
+inputs without coupling the renderer to Gymnasium.
 
 ## Setup
 

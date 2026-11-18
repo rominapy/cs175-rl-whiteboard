@@ -1,1 +1,1 @@
-"""Planned canvas rendering, episode playback, and learning curves."""
+"""Canvas snapshot rendering; episode playback and learning curves are planned."""
