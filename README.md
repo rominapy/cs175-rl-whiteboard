@@ -23,7 +23,8 @@ step-by-step visualization.
 ## Status
 
 The standalone diagram renderer is implemented. The environment, reward function,
-agents, training, evaluation, and episode playback still need implementation.
+agents, training, full evaluation runs, and episode playback still need implementation.
+Standalone snapshot metrics and ten validated starter cases are available.
 No trained model or evaluation results are included.
 
 ## Render example diagrams
@@ -49,6 +50,26 @@ reference node keys as `(parent, child)`. The renderer displays the supplied
 snapshot without checking BST correctness or repairing invalid layouts, so it
 can also visualize failed episodes. Ivan's environment can supply these same
 inputs without coupling the renderer to Gymnasium.
+
+## Score diagrams and load starter cases
+
+```python
+from rl_whiteboard.evaluation import evaluate_diagram, load_cases
+
+scores = evaluate_diagram(
+    [10, 5, 15],
+    {10: (4, 1), 5: (2, 3), 15: (6, 3)},
+    [(10, 5), (10, 15)],
+    action_count=5,
+    invalid_action_count=0,
+)
+print(scores)
+cases = load_cases("fixtures/starter_cases.json")
+test_cases = [case for case in cases if case["split"] == "test"]
+```
+
+Run `pytest -q` after setup. See [metric definitions and fixture limitations](docs/evaluation.md#implemented-snapshot-scoring).
+The fixture witnesses verify possible layouts; they are not trained-agent results.
 
 ## Setup
 
