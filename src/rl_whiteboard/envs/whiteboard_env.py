@@ -45,7 +45,7 @@ class WhiteboardEnv(gym.Env):
         self.step_limit = 30
         self.step_count = 0
         self.invalid_action_count = 0
-        return (np.zeros(OBS_SIZE, dtype=np.float32), {})
+        return (self._get_obs(), {})
 
     def step(self, action):
         self.step_count += 1
@@ -82,6 +82,41 @@ class WhiteboardEnv(gym.Env):
         info = {}
         info["step_count"] = self.step_count
         info["invalid_action_count"] = self.invalid_action_count
-        return(np.zeros(OBS_SIZE, dtype=np.float32), 0.0, terminated, truncated, info)
+        return(self._get_obs(), 0.0, terminated, truncated, info)
+
+    def _get_obs(self):
+        occupancy = np.zeros(N_CELLS, dtype=np.float32)
+        for obstacle in self.obstacles:
+            occupancy[obstacle[0] + GRID*obstacle[1]] = 0.5
+        for node in self.nodes.values():
+            occupancy[node[0] + GRID*node[1]] = 1
+
+        nodes = np.zeros(3*MAX_NODES, dtype=np.float32)
+        for node in self.nodes:
+            nodes[3*node] = 1
+            nodes[3*node+1] = self.nodes[node][0] / GRID
+            nodes[3*node+2] = self.nodes[node][1] / GRID
+
+        correct_edges = np.zeros(MAX_NODES*MAX_NODES, dtype=np.float32)
+        for edge in self.correct_edges:
+            correct_edges[edge[0]*MAX_NODES + edge[1]] = 1
+
+        edges = np.zeros(MAX_NODES*MAX_NODES, dtype=np.float32)
+        for edge in self.edges:
+            edges[edge[0]*MAX_NODES + edge[1]] = 1
+
+        stage = np.zeros(2, dtype=np.float32)
+        stage[self.stage] = 1
+
+        next_node = np.zeros(MAX_NODES, dtype=np.float32)
+        if (self.next_node < MAX_NODES):
+            next_node[self.next_node] = 1
+
+        return np.concatenate([occupancy, nodes, correct_edges, edges, stage, next_node])
+
+
+
+        
+
 
     
