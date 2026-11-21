@@ -20,7 +20,7 @@ class WhiteboardEnv(gym.Env):
         self.correct_edges = []
         self.insertion_sequence = []
         self.obstacles = []
-        self.stage = 0
+        self.stage = 0 # 0 is node placement stage, 1 is node connecting stage (edge creation)
         self.next_node = 0
         self.step_count = 0
         self.step_limit = 30
@@ -46,3 +46,42 @@ class WhiteboardEnv(gym.Env):
         self.step_count = 0
         self.invalid_action_count = 0
         return (np.zeros(OBS_SIZE, dtype=np.float32), {})
+
+    def step(self, action):
+        self.step_count += 1
+
+        if (0 <= action < N_CELLS and self.stage == 0):
+            row = action // GRID
+            col = action % GRID
+        
+            if ((col, row) in self.obstacles or (col, row) in self.nodes.values()):
+                self.invalid_action_count += 1
+            else:
+                self.nodes[self.next_node] = (col, row)
+                if (self.next_node == 0):
+                    self.next_node += 1
+                else:
+                    self.stage = 1
+        elif (N_CELLS <= action < N_ACTIONS and self.stage == 1):
+            source = (action-N_CELLS) // MAX_NODES
+            target = (action-N_CELLS) % MAX_NODES
+
+            if (source in self.nodes and target in self.nodes and source != target and (source, target) not in self.edges):
+                self.edges.append((source, target))
+                self.stage = 0
+                self.next_node += 1
+            else:
+                self.invalid_action_count += 1
+        else:
+            self.invalid_action_count += 1
+
+        
+            
+        terminated = self.next_node == len(self.insertion_sequence)
+        truncated = self.step_count >= self.step_limit
+        info = {}
+        info["step_count"] = self.step_count
+        info["invalid_action_count"] = self.invalid_action_count
+        return(np.zeros(OBS_SIZE, dtype=np.float32), 0.0, terminated, truncated, info)
+
+    
