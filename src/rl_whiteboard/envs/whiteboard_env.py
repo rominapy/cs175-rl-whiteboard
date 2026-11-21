@@ -114,6 +114,23 @@ class WhiteboardEnv(gym.Env):
 
         return np.concatenate([occupancy, nodes, correct_edges, edges, stage, next_node])
 
+    def action_masks(self):
+        mask = np.zeros(N_ACTIONS, dtype=bool)
+        if (self.next_node >= len(self.insertion_sequence)):
+            return mask
+        if (self.stage == 0):
+            for a in range(N_CELLS):
+                row = a // GRID
+                col = a % GRID
+                if ((col, row) not in self.obstacles and (col, row) not in self.nodes.values()):
+                    mask[a] = True
+        if (self.stage == 1):
+            for source in range(MAX_NODES):
+                for target in range(MAX_NODES):
+                    if (source in self.nodes and target in self.nodes and source != target and (source, target) not in self.edges):
+                        mask[N_CELLS + source*MAX_NODES + target] = True
+
+        return mask
 
 
         
