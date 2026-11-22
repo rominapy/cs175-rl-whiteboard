@@ -130,3 +130,43 @@ failure reasons, and PNG diagrams. Starter-case smoke performance is not a final
 benchmark and does not measure learning or generalization. Test fixtures have
 been inspected during implementation; use a newly frozen benchmark for final
 performance claims.
+
+## Random baseline
+
+Run `python -m rl_whiteboard.baselines.random_policy` from the repository root.
+By default this uses train fixtures with seeds 175 through 184. Override seeds
+with `--seeds 1 2 3`, split with `--split validation`, and destination with
+`--output results/my_random_run`. `--split all` is a development smoke check,
+not a final benchmark. Unsupported grids and node counts are explicitly listed
+as skipped, not counted as failures. The current runner supports 2-5 nodes on
+the environment's fixed 8 x 8 grid; seven-node stretch cases are skipped.
+
+At each step, `choose_action(mask, rng)` samples uniformly among true entries in
+the environment's action mask using a local seeded NumPy generator. It receives
+no observation, target edges, or reward. Connection candidates therefore include
+legal but incorrect directed edges; the policy does not use the correct BST
+parent to improve its chances. The environment still uses target edges for its
+observations and final scoring, independently of this policy's decisions.
+
+Each episode resets the environment and random generator with its recorded seed.
+The same seeds are reused across cases for reproducible runs. A JSON report
+contains numeric environment actions, an initial snapshot and one snapshot per
+action, final scores, reward sum, termination/truncation flags, stop reasons,
+sequence and obstacle inputs, seeds, and NumPy/Gymnasium versions. Snapshot node
+labels are BST values; positions are stored as key/value pairs to retain integer
+keys through JSON. A diagram is saved for the first seed of every supported case.
+Generated outputs stay in ignored `results/`.
+
+Summary statistics include completion rate, mean graph accuracy, mean layout
+quality, invalid actions, and separate mean action counts for successful and
+unsuccessful episodes, both overall and by split. Finishing all construction
+stages does not imply a correct graph: use `successful_completion`, not just
+`terminated`. No-valid-action dead ends are explicit failures rather than
+attempts to sample an empty mask. An independent runner step bound guards
+against future environment changes that fail to terminate.
+
+The initial environment rewards are zero, which does not affect random action
+selection. Final PPO comparisons still require the same cases, validity rules,
+and scoring for every policy, plus a larger frozen benchmark and uncertainty
+estimates across seeds. Compare against the deterministic baseline's report
+with its different standalone-planner scope stated clearly.

@@ -1,1 +1,1 @@
-"""Standalone rule-based planning; random policy and environment adapters pending."""
+"""Rule-based layout planning and seeded random valid-action rollouts."""

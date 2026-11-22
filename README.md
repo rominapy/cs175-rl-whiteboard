@@ -25,8 +25,9 @@ step-by-step visualization.
 The standalone renderer, rule-based layout baseline, snapshot metrics, and ten
 validated starter cases are implemented. The team has added environment reset,
 step, action masks, and terminal evaluation. Its reward is currently zero;
-reward shaping, random policy, PPO training, full evaluation runs, and episode
+reward shaping, PPO training, full evaluation runs, and episode
 playback remain.
+The random baseline now runs seeded episodes through the environment.
 No trained model or evaluation results are included.
 
 ## Render example diagrams
@@ -94,6 +95,19 @@ The planner uses inorder ranks and tree depth with greedy obstacle avoidance.
 It derives correct BST connections directly from the insertion sequence. It is
 an informed deterministic baseline, not an environment rollout or PPO policy.
 It can fail on feasible boards; see [baseline limitations](docs/evaluation.md#rule-based-baseline).
+
+## Run the random baseline
+
+```bash
+python -m rl_whiteboard.baselines.random_policy
+```
+
+Runs train cases with ten fixed seeds and saves scores, action traces, snapshots,
+and example diagrams under `results/random/`. Choose other seeds with
+`--seeds 175 176 177` or use `--split validation`. The policy samples the valid
+action mask without reading target edges. The current environment supports up
+to five nodes; seven-node cases are reported as skipped. See
+[random evaluation details](docs/evaluation.md#random-baseline).
 
 ## Setup
 
