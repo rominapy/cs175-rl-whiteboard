@@ -1,1 +1,1 @@
-"""Planned random and rule-based diagram construction policies."""
+"""Standalone rule-based planning; random policy and environment adapters pending."""

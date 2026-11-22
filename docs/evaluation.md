@@ -86,3 +86,39 @@ repeat; this is a smoke-test suite, not evidence of generalization. Do not tune
 on test cases. A larger seeded dataset, agreed feasibility rules, and a frozen
 benchmark are still needed for the final report. Store generated datasets in
 `data/`; the small committed fixtures live outside that ignored directory.
+
+## Rule-based baseline
+
+`baselines.rule_based.plan_layout` derives the BST from the insertion sequence,
+assigns ideal columns by sorted-key rank across the grid, and ideal rows by tree
+depth (up to two rows per level). Nodes are processed in insertion order. For each
+node, it chooses the nearest unblocked candidate by squared distance, breaking
+ties by row then column. Candidates preserve strict global inorder columns,
+reserve columns for intervening keys, place children below parents, and leave
+enough rows for descendants. Strict columns also prevent overlapping nodes.
+
+This is greedy placement with no backtracking. More nodes than grid columns are
+unsupported, even when a layout with shared columns could fit. Obstacles can
+also cause a partial failure on feasible boards. `complete=False` and
+`failure_reason` distinguish planner failure; they do not establish infeasibility.
+There is no guarantee of optimal spacing or no edge crossings. Edges are straight;
+edge-obstacle and edge-node collisions are not checked under the current rules.
+
+The result contains positions, edges, completeness, failure reason, and abstract
+actions: root placement, then placement and parent connection for each next node.
+These are planned drawing actions, not actions executed in Gymnasium. The report
+counts emitted actions and zero invalid emitted actions; it does not count
+internal candidate scans or measure environment retry behavior. An adapter will
+be needed once the team's environment action encoding and transition rules exist.
+
+This baseline intentionally computes correct parent connections using BST rules;
+the random policy must independently choose connection candidates. Compare the
+policies as complete algorithms, and report layout separately from graph accuracy.
+The CLI validates fixture witnesses as a data-integrity check, but the planner
+accepts only sequences, obstacles, and grid size and cannot read those witnesses.
+
+The CLI defaults to train cases and writes JSON action traces, per-case scores,
+failure reasons, and PNG diagrams. Starter-case smoke performance is not a final
+benchmark and does not measure learning or generalization. Test fixtures have
+been inspected during implementation; use a newly frozen benchmark for final
+performance claims.

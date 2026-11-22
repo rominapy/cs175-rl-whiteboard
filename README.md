@@ -22,9 +22,9 @@ step-by-step visualization.
 
 ## Status
 
-The standalone diagram renderer is implemented. The environment, reward function,
-agents, training, full evaluation runs, and episode playback still need implementation.
-Standalone snapshot metrics and ten validated starter cases are available.
+The standalone renderer, rule-based layout baseline, snapshot metrics, and ten
+validated starter cases are implemented. The environment, reward function,
+random policy, PPO training, full evaluation runs, and episode playback remain.
 No trained model or evaluation results are included.
 
 ## Render example diagrams
@@ -71,6 +71,28 @@ test_cases = [case for case in cases if case["split"] == "test"]
 Run `pytest -q` after setup. See [metric definitions and fixture limitations](docs/evaluation.md#implemented-snapshot-scoring).
 The fixture witnesses verify possible layouts; they are not trained-agent results.
 
+## Run the rule-based baseline
+
+```bash
+python -m rl_whiteboard.baselines.rule_based
+```
+
+This defaults to training fixtures and saves diagrams, scores, and action traces
+under `results/rule_based/`. Use `--split validation` for validation or `--split all`
+for a one-time smoke check of every starter case. Do not tune on test cases.
+
+```python
+from rl_whiteboard.baselines.rule_based import plan_layout
+
+result = plan_layout([10, 5, 15], obstacles=[(3, 0), (4, 0)])
+print(result.positions, result.edges, result.complete, result.failure_reason)
+```
+
+The planner uses inorder ranks and tree depth with greedy obstacle avoidance.
+It derives correct BST connections directly from the insertion sequence. It is
+an informed deterministic baseline, not an environment rollout or PPO policy.
+It can fail on feasible boards; see [baseline limitations](docs/evaluation.md#rule-based-baseline).
+
 ## Setup
 
 Use Python 3.11 or newer. From the repository root:
@@ -95,7 +117,7 @@ src/rl_whiteboard/
   evaluation/                  Metrics and held-out evaluation
   visualization/               Diagram rendering and episode playback
 docs/                          Design, evaluation plan, and milestones
-tests/                         Environment and metric tests to be added
+tests/                         Metric and baseline checks; environment tests pending
 notebooks/                     Exploratory analysis
 data/                          Local generated cases (ignored)
 models/                        Local checkpoints (ignored)
