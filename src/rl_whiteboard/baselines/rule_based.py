@@ -142,6 +142,9 @@ def main():
             {
                 "id": case["id"],
                 "split": case["split"],
+                "obstacles": case["obstacles"],
+                "grid_size": case["grid_size"],
+                "insertion_sequence": case["insertion_sequence"],
                 "complete": result.complete,
                 "failure_reason": result.failure_reason,
                 "scores": scores,

@@ -1,1 +1,1 @@
-"""Canvas snapshot rendering; episode playback and learning curves are planned."""
+"""Canvas snapshot rendering and GIF/HTML episode playback exports."""

@@ -25,9 +25,9 @@ step-by-step visualization.
 The standalone renderer, rule-based layout baseline, snapshot metrics, and ten
 validated starter cases are implemented. The team has added environment reset,
 step, action masks, and terminal evaluation. Its reward is currently zero;
-reward shaping, PPO training, full evaluation runs, and episode
-playback remain.
+reward shaping, PPO training, and full evaluation runs remain.
 The random baseline now runs seeded episodes through the environment.
+GIF exports and an HTML viewer provide step-by-step playback of saved episodes.
 No trained model or evaluation results are included.
 
 ## Render example diagrams
@@ -108,6 +108,35 @@ and example diagrams under `results/random/`. Choose other seeds with
 action mask without reading target edges. The current environment supports up
 to five nodes; seven-node cases are reported as skipped. See
 [random evaluation details](docs/evaluation.md#random-baseline).
+
+## Play back an episode
+
+After generating a random report, run:
+
+```bash
+python -m rl_whiteboard.visualization.playback --case train-balanced-3 --seed 175
+```
+
+Open `results/playback/episode.html` in your browser for Play/Pause, Previous/Next,
+a step slider, and speed control. `episode.gif` is a looping export for sharing.
+Both files are self-contained and work offline. Step 0 shows the initial board;
+each later step shows the recorded state after one action, including unchanged
+states from invalid actions. This displays saved snapshots without rerunning PPO
+or the environment.
+
+Rule-based reports can be replayed too:
+
+```bash
+python -m rl_whiteboard.baselines.rule_based
+python -m rl_whiteboard.visualization.playback --report results/rule_based/report.json --output results/playback/rule-based
+```
+
+For rule-based reports the viewer reconstructs snapshots from abstract drawing
+commands; this is not a recorded environment rollout. Regenerate older rule-based
+reports first so they include obstacle metadata. Use `--duration 1000` to set
+milliseconds per frame or `--output results/playback/my-episode` to change the
+output stem. Report files must contain the requested case and seed. Generated
+playback files stay in ignored `results/` alongside the evaluation outputs.
 
 ## Setup
 
