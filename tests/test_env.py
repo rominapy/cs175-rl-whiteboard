@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from stable_baselines3.common.env_checker import check_env
 
@@ -230,3 +231,8 @@ def test_masked_random_play_never_invalid():
             done = terminated or truncated
         assert terminated and not truncated
         assert info["invalid_action_count"] == 0
+
+def test_duplicate_keys_rejected():
+    env = WhiteboardEnv()
+    with pytest.raises(ValueError):
+        env.reset(options={"sequence": [10, 5, 10]})

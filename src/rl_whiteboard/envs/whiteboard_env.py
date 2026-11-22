@@ -1,7 +1,7 @@
 import gymnasium as gym
 from gymnasium import spaces
 import numpy as np
-from rl_whiteboard.evaluation.metrics import bst_edges
+from rl_whiteboard.evaluation.metrics import bst_edges, evaluate_diagram
 
 GRID = 8 # grid length
 MAX_NODES = 5 
@@ -82,7 +82,9 @@ class WhiteboardEnv(gym.Env):
         info = {}
         info["step_count"] = self.step_count
         info["invalid_action_count"] = self.invalid_action_count
-        return(self._get_obs(), 0.0, terminated, truncated, info)
+        if (terminated or truncated):
+            info["evaluation"] = self._evaluate()
+        return (self._get_obs(), 0.0, terminated, truncated, info)
 
     def _get_obs(self):
         occupancy = np.zeros(N_CELLS, dtype=np.float32)
@@ -131,6 +133,15 @@ class WhiteboardEnv(gym.Env):
                         mask[N_CELLS + source*MAX_NODES + target] = True
 
         return mask
+
+    def _evaluate(self):
+        positions = {self.insertion_sequence[n]: self.nodes[n] for n in self.nodes}
+        edges = []
+        for edge in self.edges:
+            edges.append((self.insertion_sequence[edge[0]], self.insertion_sequence[edge[1]]))
+
+        return evaluate_diagram(self.insertion_sequence, positions, edges, self.obstacles, grid_size=GRID, action_count=self.step_count, invalid_action_count=self.invalid_action_count)
+
 
 
         
