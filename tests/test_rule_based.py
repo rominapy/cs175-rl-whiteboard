@@ -81,3 +81,44 @@ def test_fixture_layouts_without_reading_witnesses():
         )
         assert scores["successful_completion"], case["id"]
         assert scores["hierarchy_score"] == 1
+
+
+def test_planned_actions_replay_in_team_environment():
+    from rl_whiteboard.envs.whiteboard_env import (
+        GRID,
+        MAX_NODES,
+        N_CELLS,
+        WhiteboardEnv,
+    )
+
+    cases = load_cases(
+        Path(__file__).resolve().parents[1] / "fixtures/starter_cases.json"
+    )
+    for case in cases:
+        sequence = case["insertion_sequence"]
+        if len(sequence) > MAX_NODES:
+            continue
+        result = plan_layout(sequence, case["obstacles"])
+        env = WhiteboardEnv()
+        env.reset(
+            options={
+                "sequence": sequence,
+                "obstacles": [tuple(p) for p in case["obstacles"]],
+            }
+        )
+        for action in result.actions:
+            if action["type"] == "place_node":
+                x, y = action["position"]
+                encoded = y * GRID + x
+            else:
+                encoded = (
+                    N_CELLS
+                    + sequence.index(action["source"]) * MAX_NODES
+                    + sequence.index(action["target"])
+                )
+            assert env.action_masks()[encoded]
+            _, _, terminated, truncated, info = env.step(encoded)
+        assert terminated and not truncated
+        assert info["evaluation"]["successful_completion"]
+        assert info["invalid_action_count"] == 0
+        env.close()

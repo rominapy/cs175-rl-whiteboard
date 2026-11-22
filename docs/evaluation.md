@@ -109,7 +109,15 @@ actions: root placement, then placement and parent connection for each next node
 These are planned drawing actions, not actions executed in Gymnasium. The report
 counts emitted actions and zero invalid emitted actions; it does not count
 internal candidate scans or measure environment retry behavior. An adapter will
-be needed once the team's environment action encoding and transition rules exist.
+be needed for reusable environment rollout reporting.
+
+The team's initial `WhiteboardEnv` is now available (up to five nodes). An
+integration test translates planned coordinates to cell IDs and BST keys to
+node-index connection IDs, then replays every supported starter case. These
+rollouts complete with zero invalid actions. A reusable rollout adapter and
+environment-based report command remain to be added; the CLI above still reports
+standalone snapshots, including the seven-node stretch case unsupported by the
+current environment.
 
 This baseline intentionally computes correct parent connections using BST rules;
 the random policy must independently choose connection candidates. Compare the

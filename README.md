@@ -23,8 +23,10 @@ step-by-step visualization.
 ## Status
 
 The standalone renderer, rule-based layout baseline, snapshot metrics, and ten
-validated starter cases are implemented. The environment, reward function,
-random policy, PPO training, full evaluation runs, and episode playback remain.
+validated starter cases are implemented. The team has added environment reset,
+step, action masks, and terminal evaluation. Its reward is currently zero;
+reward shaping, random policy, PPO training, full evaluation runs, and episode
+playback remain.
 No trained model or evaluation results are included.
 
 ## Render example diagrams
