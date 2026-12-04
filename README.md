@@ -138,6 +138,23 @@ milliseconds per frame or `--output results/playback/my-episode` to change the
 output stem. Report files must contain the requested case and seed. Generated
 playback files stay in ignored `results/` alongside the evaluation outputs.
 
+## Shared baseline evaluation
+
+The frozen `fixtures/evaluation_v1.json` contains 324 feasible cases, split evenly
+into train, validation, and test sets. Test policy performance has not been run.
+
+```bash
+python -m rl_whiteboard.evaluation.benchmark --split validation --output results/comparison/validation
+python -m rl_whiteboard.evaluation.plots
+python -m rl_whiteboard.visualization.matched_examples
+```
+
+These commands save common-environment scores, CSV tables, grouped PNG/PDF plots,
+and matched diagrams and playback under `results/comparison/validation/`.
+PPO stays marked pending until a real model adapter is supplied. See
+[the dataset, protocol, and adapter instructions](docs/evaluation.md#shared-evaluation-pipeline-and-frozen-dataset).
+Report drafts are kept outside the repository.
+
 ## Setup
 
 Use Python 3.11 or newer. From the repository root:

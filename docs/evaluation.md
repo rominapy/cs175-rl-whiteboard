@@ -170,3 +170,85 @@ selection. Final PPO comparisons still require the same cases, validity rules,
 and scoring for every policy, plus a larger frozen benchmark and uncertainty
 estimates across seeds. Compare against the deterministic baseline's report
 with its different standalone-planner scope stated clearly.
+
+## Shared evaluation pipeline and frozen dataset
+
+The new `fixtures/evaluation_v1.json` has 324 cases (108 per split), generated
+with seed 1752026. Each split has three cases per combination of node count
+(3, 4, 5), obstacle count (0, 4, 8), and generation family (balanced, left chain,
+right chain, shuffled insertion). The actual tree shape is recorded because
+shuffled insertion may reproduce another family's shape. Integer labels vary,
+but labels alone do not create new observations in the current environment:
+node slots and target adjacency, rather than key magnitudes, encode the target.
+Tree shapes and empty boards can recur across splits; nonempty obstacle patterns
+and full insertion sequences do not. This is a conditional benchmark of these
+specified strata, not an exhaustive or uniformly sampled space of BST layouts.
+
+Feasibility is certified by a randomly generated inorder/depth witness, with
+obstacles sampled outside its occupied node cells. No baseline filters the cases.
+This conditions the distribution on a particular witness construction and does
+not guarantee difficult cases. Straight edges may intersect obstacles under the
+current node-only validity definition. Witnesses are used for integrity checks;
+policies do not receive them. Dataset creation refuses to overwrite the frozen
+file. To change sampling rules, create a new version and record its provenance.
+
+The shared runner replays both random and rule-based actions through the same
+`WhiteboardEnv`, including the same mask, 30-action limit, terminal behavior,
+and metrics. Greedy planner failures, early stops and timeouts remain failures.
+Illegal actions from a supplied policy are counted rather than repaired. The
+random policy never uses correct target edges. The rule-based policy derives
+those edges using its predefined BST algorithm. Planned candidate scans are not
+counted as environment actions. With valid actions and no retries, the current
+stage design takes exactly 2n-1 actions, so efficiency is limited as a comparison
+axis and should not be overstated.
+
+Run these steps from the repository root after setup:
+
+```bash
+# Already committed; do not overwrite it or regenerate after seeing test scores.
+# python -m rl_whiteboard.evaluation.dataset --output fixtures/evaluation_v1.json
+python -m rl_whiteboard.evaluation.benchmark --split validation --output results/comparison/validation
+python -m rl_whiteboard.evaluation.plots
+python -m rl_whiteboard.visualization.matched_examples
+```
+
+The runner saves `comparison.json`, `episodes.csv` and `summary.csv`, with the
+full dataset SHA256, commit, dirty-tree flag, software versions, selected split,
+seeds, per-episode scores and actions. First-seed snapshots are retained per case
+and policy. Random uses seeds 175-179, while the deterministic baseline is run
+once per case rather than duplicating identical trials. Summary tables and plots
+show overall and grouped performance, failure counts, and successful/unsuccessful
+action counts separately. Error bars are descriptive 95% case-cluster bootstrap
+intervals from 1,000 resamples; they are not uncertainty across PPO training seeds
+or a guarantee of future performance. A 100% observed rate produces a degenerate
+bootstrap interval and should not be read as certainty of universal success.
+
+Matched examples default to predeclared validation IDs spanning 3/4/5 nodes and
+0/4/8 obstacles, using the first recorded seed rather than choosing outcomes.
+Each includes both policies' PNG, GIF, HTML viewer, scores, and a selection
+manifest. Use explicit `--case-ids` to inspect other cases, including failures,
+and disclose outcome-driven choices in any final report.
+
+The new test split has been checked only for integrity/feasibility, not policy
+performance. Keep it out of tuning. Once the model and evaluation protocol are
+fixed, run the shared evaluator on `--split test` with an explicit output path.
+Any later test-driven algorithm change requires disclosure and, ideally, a fresh
+holdout. The baseline validation results are development findings, not final
+PPO evidence.
+
+### Connecting PPO later
+
+The runner accepts `--ppo-factory package.module:function`. The function receives
+an evaluation seed and must return a callable `selector(observation, mask)`
+that returns an integer environment action ID or `None` to stop. Its observation
+and mask are copies; fixture witnesses are never passed. The factory should load
+the actual saved policy, perform no training/tuning during evaluation, apply the
+same validity-mask convention, and record checkpoint/configuration provenance.
+Choose a separate output path, and save the checkpoint checksum and training
+settings alongside that run. Evaluation seeds do not count as independent
+training seeds; compare distinct trained checkpoints separately when available.
+
+Without a supplied factory, PPO is explicitly marked pending and omitted from
+plots and numeric tables. The hook has protocol tests with a synthetic selector,
+not a real PPO checkpoint; integrating and verifying the team's actual model
+remains outstanding. No training results or PPO comparisons have been fabricated.
