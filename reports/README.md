@@ -1,0 +1,15 @@
+# Evaluation reports
+
+The [December 4 evaluation writeup](evaluation-2026-12-04/Evaluation_Section_Update.docx)
+contains the common-environment baseline results and limitations.
+
+- [Results summary](evaluation-2026-12-04/validation_results/summary.csv)
+- [Per-episode scores](evaluation-2026-12-04/validation_results/episodes.csv)
+- [Full comparison record](evaluation-2026-12-04/validation_results/comparison.json)
+- [Overall comparison plot](evaluation-2026-12-04/validation_results/plots/overall.png)
+- [Matched examples and playback](evaluation-2026-12-04/validation_results/examples)
+
+These are validation results. PPO remains pending, and final test policy
+performance has not been measured. The measurement code revision is recorded
+in the comparison JSON. Paths in the example manifest are relative to
+`validation_results/`; download HTML playback files to open them offline.

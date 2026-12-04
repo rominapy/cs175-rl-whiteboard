@@ -153,7 +153,7 @@ These commands save common-environment scores, CSV tables, grouped PNG/PDF plots
 and matched diagrams and playback under `results/comparison/validation/`.
 PPO stays marked pending until a real model adapter is supplied. See
 [the dataset, protocol, and adapter instructions](docs/evaluation.md#shared-evaluation-pipeline-and-frozen-dataset).
-Report drafts are kept outside the repository.
+The [December 4 evaluation package](reports/evaluation-2026-12-04/START_HERE.txt) includes the editable writeup, validation results, plots, and playback examples.
 
 ## Setup
 

@@ -1,0 +1,8 @@
+Evaluation update, December 4 2026
+
+Evaluation_Section_Update.docx is the editable evaluation writeup.
+validation_results contains JSON/CSV measurements, grouped plots, and matched PNG/GIF/HTML examples. Open an example HTML file in a browser for offline playback.
+
+These are validation results only. PPO is pending a real checkpoint and policy adapter. The frozen test split has not been evaluated.
+
+Code revision: 0dcdc47. Reproduction commands and the future PPO adapter protocol are in docs/evaluation.md in the GitHub repository. This report package is now committed under reports/evaluation-2026-12-04.

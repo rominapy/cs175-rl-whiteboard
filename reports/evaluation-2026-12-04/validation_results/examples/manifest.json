@@ -1,0 +1,176 @@
+[
+  {
+    "id": "validation-n3-o0-balanced-00",
+    "selection": "prespecified input stratum, first recorded seed; not outcome-selected",
+    "policies": [
+      {
+        "policy": "random",
+        "seed": 175,
+        "scores": {
+          "graph_accuracy_pct": 80.0,
+          "successful_completion": false,
+          "missing_nodes": 0,
+          "missing_edges": 1,
+          "extra_nodes": 0,
+          "incorrect_edges": 1,
+          "duplicate_edges": 0,
+          "invalid_placements": 0,
+          "dangling_edges": 0,
+          "min_node_distance": 3.0,
+          "spacing_score": 1.0,
+          "hierarchy_score": 0.0,
+          "edge_crossings": 0,
+          "crossing_score": 1.0,
+          "layout_quality_pct": 66.66666666666667,
+          "action_count": 5,
+          "invalid_action_count": 0
+        },
+        "png": "examples/validation-n3-o0-balanced-00/random.png",
+        "gif": "examples/validation-n3-o0-balanced-00/random.gif",
+        "html": "examples/validation-n3-o0-balanced-00/random.html"
+      },
+      {
+        "policy": "rule_based",
+        "seed": 175,
+        "scores": {
+          "graph_accuracy_pct": 100.0,
+          "successful_completion": true,
+          "missing_nodes": 0,
+          "missing_edges": 0,
+          "extra_nodes": 0,
+          "incorrect_edges": 0,
+          "duplicate_edges": 0,
+          "invalid_placements": 0,
+          "dangling_edges": 0,
+          "min_node_distance": 3.605551275463989,
+          "spacing_score": 1.0,
+          "hierarchy_score": 1.0,
+          "edge_crossings": 0,
+          "crossing_score": 1.0,
+          "layout_quality_pct": 100.0,
+          "action_count": 5,
+          "invalid_action_count": 0
+        },
+        "png": "examples/validation-n3-o0-balanced-00/rule_based.png",
+        "gif": "examples/validation-n3-o0-balanced-00/rule_based.gif",
+        "html": "examples/validation-n3-o0-balanced-00/rule_based.html"
+      }
+    ]
+  },
+  {
+    "id": "validation-n4-o4-shuffled-00",
+    "selection": "prespecified input stratum, first recorded seed; not outcome-selected",
+    "policies": [
+      {
+        "policy": "random",
+        "seed": 175,
+        "scores": {
+          "graph_accuracy_pct": 71.42857142857143,
+          "successful_completion": false,
+          "missing_nodes": 0,
+          "missing_edges": 2,
+          "extra_nodes": 0,
+          "incorrect_edges": 2,
+          "duplicate_edges": 0,
+          "invalid_placements": 0,
+          "dangling_edges": 0,
+          "min_node_distance": 3.0,
+          "spacing_score": 1.0,
+          "hierarchy_score": 0.0,
+          "edge_crossings": 0,
+          "crossing_score": 1.0,
+          "layout_quality_pct": 66.66666666666667,
+          "action_count": 7,
+          "invalid_action_count": 0
+        },
+        "png": "examples/validation-n4-o4-shuffled-00/random.png",
+        "gif": "examples/validation-n4-o4-shuffled-00/random.gif",
+        "html": "examples/validation-n4-o4-shuffled-00/random.html"
+      },
+      {
+        "policy": "rule_based",
+        "seed": 175,
+        "scores": {
+          "graph_accuracy_pct": 100.0,
+          "successful_completion": true,
+          "missing_nodes": 0,
+          "missing_edges": 0,
+          "extra_nodes": 0,
+          "incorrect_edges": 0,
+          "duplicate_edges": 0,
+          "invalid_placements": 0,
+          "dangling_edges": 0,
+          "min_node_distance": 2.8284271247461903,
+          "spacing_score": 1.0,
+          "hierarchy_score": 1.0,
+          "edge_crossings": 0,
+          "crossing_score": 1.0,
+          "layout_quality_pct": 100.0,
+          "action_count": 7,
+          "invalid_action_count": 0
+        },
+        "png": "examples/validation-n4-o4-shuffled-00/rule_based.png",
+        "gif": "examples/validation-n4-o4-shuffled-00/rule_based.gif",
+        "html": "examples/validation-n4-o4-shuffled-00/rule_based.html"
+      }
+    ]
+  },
+  {
+    "id": "validation-n5-o8-left_chain-00",
+    "selection": "prespecified input stratum, first recorded seed; not outcome-selected",
+    "policies": [
+      {
+        "policy": "random",
+        "seed": 175,
+        "scores": {
+          "graph_accuracy_pct": 66.66666666666667,
+          "successful_completion": false,
+          "missing_nodes": 0,
+          "missing_edges": 3,
+          "extra_nodes": 0,
+          "incorrect_edges": 3,
+          "duplicate_edges": 0,
+          "invalid_placements": 0,
+          "dangling_edges": 0,
+          "min_node_distance": 2.0,
+          "spacing_score": 1.0,
+          "hierarchy_score": 0.0,
+          "edge_crossings": 0,
+          "crossing_score": 1.0,
+          "layout_quality_pct": 66.66666666666667,
+          "action_count": 9,
+          "invalid_action_count": 0
+        },
+        "png": "examples/validation-n5-o8-left_chain-00/random.png",
+        "gif": "examples/validation-n5-o8-left_chain-00/random.gif",
+        "html": "examples/validation-n5-o8-left_chain-00/random.html"
+      },
+      {
+        "policy": "rule_based",
+        "seed": 175,
+        "scores": {
+          "graph_accuracy_pct": 100.0,
+          "successful_completion": true,
+          "missing_nodes": 0,
+          "missing_edges": 0,
+          "extra_nodes": 0,
+          "incorrect_edges": 0,
+          "duplicate_edges": 0,
+          "invalid_placements": 0,
+          "dangling_edges": 0,
+          "min_node_distance": 1.4142135623730951,
+          "spacing_score": 0.7071067811865476,
+          "hierarchy_score": 1.0,
+          "edge_crossings": 0,
+          "crossing_score": 1.0,
+          "layout_quality_pct": 90.23689270621826,
+          "action_count": 9,
+          "invalid_action_count": 0
+        },
+        "png": "examples/validation-n5-o8-left_chain-00/rule_based.png",
+        "gif": "examples/validation-n5-o8-left_chain-00/rule_based.gif",
+        "html": "examples/validation-n5-o8-left_chain-00/rule_based.html"
+      }
+    ]
+  }
+]
