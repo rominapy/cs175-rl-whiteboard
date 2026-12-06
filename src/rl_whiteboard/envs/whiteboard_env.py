@@ -1,6 +1,12 @@
 import gymnasium as gym
-from gymnasium import spaces
 import numpy as np
+from gymnasium import spaces
+
+from rl_whiteboard.envs.rewards import (
+    resolve_reward_weights,
+    reward_components,
+    total_reward,
+)
 from rl_whiteboard.evaluation.metrics import bst_edges, evaluate_diagram
 
 GRID = 8 # grid length
@@ -10,8 +16,9 @@ N_ACTIONS = N_CELLS + MAX_NODES * MAX_NODES
 OBS_SIZE = N_CELLS + 4 * MAX_NODES + 2 * MAX_NODES * MAX_NODES + 2
 
 class WhiteboardEnv(gym.Env):       
-    def __init__(self):
-        super().__init__() 
+    def __init__(self, reward_weights=None):
+        super().__init__()
+        self.reward_weights = resolve_reward_weights(reward_weights)
         self.observation_space = spaces.Box(low=0, high=1.0, shape=(OBS_SIZE,), dtype=np.float32)
         self.action_space = spaces.Discrete(N_ACTIONS)
 
@@ -49,6 +56,7 @@ class WhiteboardEnv(gym.Env):
 
     def step(self, action):
         self.step_count += 1
+        outcome = "invalid"
 
         if (0 <= action < N_CELLS and self.stage == 0):
             row = action // GRID
@@ -58,6 +66,7 @@ class WhiteboardEnv(gym.Env):
                 self.invalid_action_count += 1
             else:
                 self.nodes[self.next_node] = (col, row)
+                outcome = "placement"
                 if (self.next_node == 0):
                     self.next_node += 1
                 else:
@@ -68,6 +77,11 @@ class WhiteboardEnv(gym.Env):
 
             if (source in self.nodes and target in self.nodes and source != target and (source, target) not in self.edges):
                 self.edges.append((source, target))
+                outcome = (
+                    "correct_edge"
+                    if (source, target) in self.correct_edges
+                    else "incorrect_edge"
+                )
                 self.stage = 0
                 self.next_node += 1
             else:
@@ -75,16 +89,20 @@ class WhiteboardEnv(gym.Env):
         else:
             self.invalid_action_count += 1
 
-        
-            
         terminated = self.next_node == len(self.insertion_sequence)
         truncated = self.step_count >= self.step_limit
-        info = {}
-        info["step_count"] = self.step_count
-        info["invalid_action_count"] = self.invalid_action_count
-        if (terminated or truncated):
-            info["evaluation"] = self._evaluate()
-        return (self._get_obs(), 0.0, terminated, truncated, info)
+        evaluation = self._evaluate() if (terminated or truncated) else None
+        components = reward_components(
+            outcome, evaluation, truncated, self.reward_weights
+        )
+        info = {
+            "step_count": self.step_count,
+            "invalid_action_count": self.invalid_action_count,
+            "reward_components": components,
+        }
+        if evaluation is not None:
+            info["evaluation"] = evaluation
+        return (self._get_obs(), total_reward(components), terminated, truncated, info)
 
     def _get_obs(self):
         occupancy = np.zeros(N_CELLS, dtype=np.float32)

@@ -22,13 +22,45 @@ step-by-step visualization.
 
 ## Status
 
-The standalone renderer, rule-based layout baseline, snapshot metrics, and ten
-validated starter cases are implemented. The team has added environment reset,
-step, action masks, and terminal evaluation. Its reward is currently zero;
-reward shaping, PPO training, and full evaluation runs remain.
-The random baseline now runs seeded episodes through the environment.
-GIF exports and an HTML viewer provide step-by-step playback of saved episodes.
-No trained model or evaluation results are included.
+The environment, shaped reward, masked PPO trainer, random baseline, rule-based
+baseline, renderer, and playback viewer are implemented. The saved checkpoint
+is the local file `models/ppo_seed175.zip`. It is not committed. Training used
+seed 175 for 122,880 steps. The reward equation, package versions, learning
+curve, and validation numbers are in [docs/training_results.md](docs/training_results.md).
+
+## Reward
+
+Each step pays one action term. Weights are in
+[configs/initial_experiment.json](configs/initial_experiment.json):
+
+- illegal action: -0.2
+- valid placement: +0.5
+- correct BST edge: +1.0
+- legal but incorrect edge: -0.5
+
+When the episode ends, the step also adds `layout_quality_pct / 100`. A
+successfully completed diagram adds +5.0. An unsuccessful timeout adds -1.0.
+Success and timeout are not both paid.
+
+## Train PPO and run the saved agent
+
+```bash
+python -m rl_whiteboard.training.train_ppo --full
+python -m rl_whiteboard.training.train_ppo --eval-only --model models/ppo_seed175.zip
+python -m rl_whiteboard.evaluation.benchmark --split validation \
+  --ppo-factory rl_whiteboard.training.train_ppo:ppo_factory \
+  --output results/comparison/ppo-validation
+```
+
+`--full` retrains both curriculum phases and overwrites the checkpoint.
+`--eval-only` loads the saved agent on `[10, 5, 15]` with no obstacles and
+prints the edges that policy selected. The benchmark command scores the same
+checkpoint on the frozen validation split, together with the random and
+rule-based policies. Training and evaluation pass the action mask into PPO, so
+illegal actions are removed from the distribution. If one is still emitted, it
+is counted and not repaired. Connection logits are a learned gain times the
+target-adjacency bit with the same index. The environment records an edge only
+after the policy emits that connection action.
 
 ## Render example diagrams
 
@@ -149,10 +181,12 @@ python -m rl_whiteboard.evaluation.plots
 python -m rl_whiteboard.visualization.matched_examples
 ```
 
-These commands save common-environment scores, CSV tables, grouped PNG/PDF plots,
-and matched diagrams and playback under `results/comparison/validation/`.
-PPO stays marked pending until a real model adapter is supplied. See
-[the dataset, protocol, and adapter instructions](docs/evaluation.md#shared-evaluation-pipeline-and-frozen-dataset).
+These commands save scores, CSV tables, grouped plots, and matched playback for
+the random and rule-based policies. Omit `--ppo-factory` and PPO stays marked
+pending, which is how the December 4 package was produced. To include the saved
+checkpoint, use the command in
+[Train PPO and run the saved agent](#train-ppo-and-run-the-saved-agent).
+See [the dataset, protocol, and adapter instructions](docs/evaluation.md#shared-evaluation-pipeline-and-frozen-dataset).
 The [December 4 evaluation package](reports/evaluation-2026-12-04/START_HERE.txt) includes the editable writeup, validation results, plots, and playback examples.
 
 ## Setup
@@ -167,7 +201,8 @@ ruff check .
 ```
 
 The dependency ranges in `pyproject.toml` are initial constraints, not a tested
-lockfile. Resolve and record the working environment before running experiments.
+lockfile. The versions that produced `models/ppo_seed175.zip` are recorded in
+`configs/initial_experiment.json`.
 
 ## Structure
 
@@ -179,7 +214,7 @@ src/rl_whiteboard/
   evaluation/                  Metrics and held-out evaluation
   visualization/               Diagram rendering and episode playback
 docs/                          Design, evaluation plan, and milestones
-tests/                         Metric and baseline checks; environment tests pending
+tests/                         Metric, environment, reward, and training checks
 notebooks/                     Exploratory analysis
 data/                          Local generated cases (ignored)
 models/                        Local checkpoints (ignored)

@@ -1,0 +1,347 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=0.85in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+
+\title{Evaluation results\\[0.4em]
+\large The graph is solved. The layout is not.}
+\author{CS 175 Team 3: Ivan Yu, Adhvaith Ravi, and Romina Pouya}
+\date{December 6, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\section{What was measured}
+
+We ask whether one PPO policy can draw a correct binary search tree on an
+\(8\times 8\) board, and whether its drawing is a readable one.
+The frozen set has 324 feasible cases, 108 each in train, validation, and test.
+Each split has three cases for every combination of 3, 4, or 5 nodes, 0, 4, or
+8 obstacles, and four generation families (balanced, left chain, right chain,
+shuffled). Nonempty obstacle layouts and full insertion sequences do not repeat
+across splits. Empty boards and tree shapes can. No validation or test case id
+appears in the other split.
+
+All three policies were scored in the same \texttt{WhiteboardEnv}.
+Random and PPO used seeds 175--179, so each has 540 episodes on a split.
+The rule-based planner is deterministic and was run once per case.
+The step limit is 30. An illegal action would be counted and would not be
+repaired. This checkpoint emitted none.
+
+The checkpoint is \texttt{models/ppo\_seed175.zip}
+(SHA256 \texttt{2bbc6603\ldots53bef4}).
+It was trained once, with seed 175, for 122{,}880 steps on the train split
+only: 40{,}960 steps on the 36 three-node training cases, then 81{,}920 steps
+on all 108 training cases. Every generation family is in both phases.
+Validation was scored before the test split. The method was not changed
+after either score.
+The packages were NumPy 2.5.5, Gymnasium 1.4.0, Stable-Baselines3 2.9.2,
+sb3-contrib 2.9.2, and PyTorch 2.15.0.
+Seeds 175--179 repeat this one checkpoint. They are not five training runs.
+
+Illegal actions are masked out of the distribution when the policy acts and
+when PPO updates. Placement logits come from the network. Each connection
+logit is a learned gain times the target-adjacency bit with the same parent
+and child index. That gain started at 0 and finished at 4.80.
+The environment still stores an edge only when the policy emits the
+connection action. The observation contains that target adjacency because the
+node keys themselves are not in the observation.
+
+The reward on each step is one of \(-0.2\) (illegal action), \(+0.5\) (valid
+placement), \(+1.0\) (correct edge), or \(-0.5\) (legal but incorrect edge).
+A terminal step also adds layout quality on a 0--1 scale, \(+5\) for a
+successfully completed diagram, or \(-1\) if the step limit ends an
+unsuccessful episode. Completion does not require a high layout score.
+
+Dataset SHA256:
+\texttt{9ea294ebfe41aa12a2453652641a759eb9ced946a27ee8fc760cbd706f09090b}.
+
+The December 5 report describes an earlier checkpoint from the same filename.
+That file has been replaced. Its validation completion was 31.5\%, its graph
+accuracy was 72.0\%, and it made 7{,}990 invalid actions. The numbers below
+are the replacement.
+
+\section{Validation results}
+
+Completion means the exact target graph and valid placements. Graph accuracy
+is required-item recall. Layout quality is the equal average of spacing,
+hierarchy, and crossings. A finished correct graph can still be a poor drawing.
+
+\begin{table}[H]
+\centering
+\caption{Validation, all 108 cases. Intervals are 95\% case-cluster
+bootstrap intervals from 1{,}000 resamples. They describe this generated
+set. They are not uncertainty across training seeds. A 100\% rate makes
+the interval degenerate.}
+\label{tab:overall}
+\begin{tabular}{lrrr}
+\toprule
+ & Random & Rule-based & PPO \\
+\midrule
+Episodes & 540 & 108 & 540 \\
+Correct diagrams & 11 & 108 & 540 \\
+Completion (\%) & 2.04 & 100.00 & 100.00 \\
+\quad 95\% interval & 0.93--3.15 & 100--100 & 100--100 \\
+Graph accuracy (\%) & 73.44 & 100.00 & 100.00 \\
+\quad 95\% interval & 72.77--74.16 & 100--100 & 100--100 \\
+Layout quality (\%) & 57.09 & 98.37 & 63.49 \\
+\quad 95\% interval & 55.75--58.53 & 97.65--99.01 & 61.01--65.74 \\
+Invalid actions & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On this validation set the policy meets both proposal targets: completion is
+above 80\%, and the margin over random is far above 20 points.
+Graph accuracy is above random. Every validation case was completed, including
+balanced trees and five-node boards. The rule-based planner also solves every
+case, so the boards are feasible.
+
+Layout is the result that does not match that story. PPO is above random
+and about 35 points below the planner. The case interval, 61.0\% to 65.7\%,
+sits in that gap. It does not reach the planner.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../../results/comparison/ppo-validation/plots/overall.png}
+\caption{Validation. Error bars are the case-cluster intervals in
+Table~\ref{tab:overall}.}
+\end{figure}
+
+The saved run finished 19{,}920 episodes. The mean shaped return was 6.35.
+The curve is a trailing mean of up to 100 episode rewards.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{../../docs/figures/learning_curve.png}
+\caption{Training return for the single seed-175 checkpoint. This is not a
+validation metric.}
+\end{figure}
+
+\section{The layout gap is hierarchy}
+
+Layout is one number made of three. On the 540 validation episodes the PPO
+means were spacing 0.772, hierarchy 0.193, and crossing 0.940.
+Random was 0.793, 0.046, and 0.874.
+The planner was 0.951, 1.000, and 1.000.
+
+Crossings are already close to the planner. Spacing is close to random and
+has a smaller gap. Hierarchy is the distance: 0.193 against 1.000.
+Holding spacing and crossings at the PPO validation means, a hierarchy of
+1.0 would make layout about 90\%. The metric is not maxed out. The missing
+piece is where the nodes sit.
+
+Hierarchy gives an edge credit only when the child is in a lower row than
+its parent and on the correct side of that parent. The side is the key
+comparison: left when the child key is smaller, right when it is larger.
+The observation does not contain the keys. It contains slot positions and
+the target edges between slots.
+
+A left chain and a right chain have the same slot-to-slot edges. Each new
+node hangs off the previous slot. The policy cannot tell those two families
+apart, and they demand opposite sides. A policy that places the next node
+down and to one side will score well on one family and miss the other.
+That is what the family table shows. Left-chain layout is 71.0\%.
+Right-chain layout is 57.6\%. Both families were completed.
+
+If placement learned ``always put the child in a lower row'' and the side
+were still a coin flip, hierarchy would sit near one half and layout near
+the mid-70s, again holding the other two components where they are.
+More training on this observation can move the score into that band.
+It cannot produce the planner's 98\%, because the correct side is not an
+input. Reaching that number requires putting the side into the observation
+and training again. That would be a new method, after this test split has
+already been seen.
+
+\section{Where the drawing changes}
+
+Completion and graph accuracy are 100\% in every row below, for PPO and for
+the rule-based planner, with zero invalid actions. The tables therefore
+report layout, which is the quantity that still moves. Each node-count and
+obstacle group has 36 cases: 180 PPO episodes and 180 random episodes.
+Each family has 135 PPO episodes.
+
+\begin{table}[H]
+\centering
+\caption{Validation layout quality by node count. Completion is 100\% for
+PPO in every row.}
+\begin{tabular}{lrr}
+\toprule
+Nodes & PPO layout & Random layout \\
+\midrule
+3 & 72.22 & 66.80 \\
+4 & 58.10 & 54.54 \\
+5 & 60.16 & 49.94 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../../results/comparison/ppo-validation/plots/node_count.png}
+\caption{Validation by node count. The completion and graph-accuracy bars
+are at 100\% for PPO. The layout bars are not.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Validation layout quality by obstacle count, pooling 3--5 nodes.}
+\begin{tabular}{lrr}
+\toprule
+Obstacles & PPO layout & Random layout \\
+\midrule
+0 & 63.92 & 55.93 \\
+4 & 63.07 & 57.98 \\
+8 & 63.50 & 57.37 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Obstacle count does not move PPO layout. Blocked cells are not the reason
+the drawing stays near 63\%.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../../results/comparison/ppo-validation/plots/obstacle_count.png}
+\caption{Validation grouped by 0, 4, or 8 blocked cells.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Validation layout quality by generation family. Completion is
+100\% for PPO in every family, including balanced trees.}
+\begin{tabular}{lrr}
+\toprule
+Family & PPO layout & Random layout \\
+\midrule
+Balanced & 63.52 & 57.47 \\
+Left chain & 71.03 & 57.38 \\
+Right chain & 57.55 & 56.42 \\
+Shuffled & 61.88 & 57.12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../../results/comparison/ppo-validation/plots/generation_family.png}
+\caption{Validation by generation family. Left chains score higher than
+right chains. Their slot edges are the same, and the observation does not
+say which side the keys require.}
+\end{figure}
+
+With the mask, a completed episode takes exactly \(2n-1\) actions.
+The mean on these validation episodes is 7, which is the average of 5, 7,
+and 9 across equal groups of 3-, 4-, and 5-node boards.
+Action count is no longer evidence about illegal moves. The invalid-action
+count is zero.
+
+\section{What the policy draws}
+
+On the empty sanity case \([10, 5, 15]\), seed 175, the reloaded policy
+took actions 19, 45, 65, 56, and 66. It drew \((10, 5)\) and \((10, 15)\).
+Those are the target edges. Graph accuracy was 100\%, the episode
+terminated, and the diagram was a successful completion. No action was
+illegal. Hierarchy on that drawing was 0, and layout quality was 66.7\%.
+The children are not below the parent on the correct side.
+The graph is the target graph. The geometry is not the planner's layout.
+The environment did not insert those edges. The policy emitted them.
+
+The matched examples were chosen by input stratum before looking at
+outcomes: a three-node empty balanced board, a four-node board with four
+obstacles, and a five-node left chain with eight obstacles.
+The figure is the three-node case at seed 175, because it is the clearest
+picture of a correct graph with hierarchy 0.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../../results/comparison/ppo-validation/examples/validation-n3-o0-balanced-00/matched.png}
+\caption{Validation case \texttt{validation-n3-o0-balanced-00}, seed 175.
+PPO completed the graph in 5 legal actions. Hierarchy was 0 and layout
+quality was 66.7\%. The rule-based planner completed the same graph with
+hierarchy 1 and layout quality 100\%.}
+\end{figure}
+
+On the other two preselected cases at seed 175, PPO also completed the
+graph with no illegal actions. The four-node obstacle case scored 100\%
+graph accuracy, hierarchy 0.33, and layout quality 61.1\% in 7 actions.
+The five-node left chain scored 100\% graph accuracy, hierarchy 0.25, and
+layout quality 75.0\% in 9 actions. The planner's hierarchy was 1 on all
+three.
+
+\section{Test split}
+
+The same checkpoint was loaded and scored on all 108 test cases.
+Same seeds. No retraining and no change to the mask, the gain, or the
+reward. Outputs are in \texttt{results/comparison/ppo-test/}.
+
+\begin{table}[H]
+\centering
+\caption{Test split, all 108 cases. Same interval construction as
+Table~\ref{tab:overall}.}
+\label{tab:test}
+\begin{tabular}{lrrr}
+\toprule
+ & Random & Rule-based & PPO \\
+\midrule
+Episodes & 540 & 108 & 540 \\
+Correct diagrams & 13 & 108 & 540 \\
+Completion (\%) & 2.41 & 100.00 & 100.00 \\
+\quad 95\% interval & 1.30--3.52 & 100--100 & 100--100 \\
+Graph accuracy (\%) & 73.55 & 100.00 & 100.00 \\
+\quad 95\% interval & 72.86--74.28 & 100--100 & 100--100 \\
+Layout quality (\%) & 57.51 & 98.37 & 64.77 \\
+\quad 95\% interval & 56.08--58.92 & 97.65--99.01 & 62.23--67.12 \\
+Invalid actions & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../../results/comparison/ppo-test/plots/overall.png}
+\caption{Test split. These are different cases from the validation figure.
+Completion and graph accuracy match because both are saturated.
+Layout does not match case by case.}
+\end{figure}
+
+PPO hierarchy, spacing, and crossing on the test episodes were 0.201,
+0.807, and 0.935. Random was 0.048, 0.793, and 0.885. The planner was
+1.000, 0.951, and 1.000. The same component is missing.
+
+Completion and graph accuracy are 100\% at 3, 4, and 5 nodes, at 0, 4, and
+8 obstacles, and on balanced, left-chain, right-chain, and shuffled trees.
+Invalid actions are 0 in every group. Layout quality is 72.7\% at 3 nodes,
+59.3\% at 4, and 62.4\% at 5. By family it is 59.6\% balanced, 71.8\% left
+chain, 64.9\% right chain, and 62.8\% shuffled. The left-chain advantage
+appears again. The right-chain number moved, from 57.6\% on validation to
+64.9\% here. These are different boards.
+
+\section{What we can and cannot say}
+
+The evidence supports four claims. This checkpoint completes every
+validation diagram and every test diagram, with the target edges and with
+no illegal actions. Graph accuracy is above random on both splits.
+Both proposal targets are met on both splits. Layout is above random and
+well below the rule-based planner, and the shortfall is hierarchy.
+
+We cannot claim the drawings are as readable as the planner's. We cannot
+claim that more training on the current observation will close that gap.
+The correct side of a child is a comparison of keys, and the keys are not
+in the observation. Left and right chains are the demonstration: the policy
+finishes both, and it cannot see which one it is drawing.
+
+There is one training seed. The bootstrap bars are variation across cases.
+The 100\% intervals are degenerate. Case generation conditions obstacles on
+a feasible witness, so the set can favor simpler layouts, and straight edges
+may pass through obstacles under the current node-only validity rule.
+Different numeric labels can encode the same target adjacency.
+The test split was scored after the method was frozen, and the checkpoint
+was not changed afterward.
+
+\end{document}

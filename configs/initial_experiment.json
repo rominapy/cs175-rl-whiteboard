@@ -1,13 +1,53 @@
 {
-  "status": "planning_only_not_connected_to_training",
-  "algorithm": "PPO",
+  "status": "connected_to_training",
+  "algorithm": "MaskablePPO",
   "seed": 175,
+  "eval_seeds": [175, 176, 177],
+  "smoke_timesteps": 2048,
   "canvas": {"width": 8, "height": 8},
+  "cases": "fixtures/evaluation_v1.json",
   "initial_case": {"insertion_sequence": [10, 5, 15], "obstacles": []},
+  "reward_weights": {
+    "invalid_action": -0.2,
+    "valid_placement": 0.5,
+    "correct_edge": 1.0,
+    "incorrect_edge": -0.5,
+    "layout": 1.0,
+    "completion": 5.0,
+    "timeout": -1.0
+  },
+  "ppo": {
+    "learning_rate": 0.0003,
+    "n_steps": 512,
+    "batch_size": 64,
+    "gamma": 0.99,
+    "ent_coef": 0.01,
+    "net_arch": [128, 128]
+  },
   "curriculum": [
-    {"node_counts": [3], "obstacles": false},
-    {"node_counts": [3, 4, 5], "obstacles": true}
+    {
+      "name": "alpha",
+      "node_counts": [3],
+      "obstacles": "any",
+      "timesteps": 40960
+    },
+    {
+      "name": "beta",
+      "node_counts": [3, 4, 5],
+      "obstacles": "any",
+      "timesteps": 81920
+    }
   ],
   "baselines": ["random", "rule_based"],
-  "targets": {"completion_rate": 0.8, "improvement_over_random_percentage_points": 20}
+  "targets": {
+    "completion_rate": 0.8,
+    "improvement_over_random_percentage_points": 20
+  },
+  "recorded_versions": {
+    "numpy": "2.5.5",
+    "gymnasium": "1.4.0",
+    "stable-baselines3": "2.9.2",
+    "sb3-contrib": "2.9.2",
+    "torch": "2.15.0"
+  }
 }

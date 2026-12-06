@@ -1,14 +1,13 @@
 import numpy as np
 import pytest
-
 from stable_baselines3.common.env_checker import check_env
 
 from rl_whiteboard.envs.whiteboard_env import (
-    MAX_NODES,
     N_ACTIONS,
     N_CELLS,
     WhiteboardEnv,
 )
+
 
 def make_env(options=None):
     env = WhiteboardEnv()
@@ -84,6 +83,19 @@ def test_correct_connection_is_recorded():
     assert env.stage == 0
     assert env.next_node == 2
     assert env.invalid_action_count == 0
+
+
+def test_connections_are_chosen_not_applied_automatically():
+    env = make_env()
+    assert env.correct_edges
+    assert env.edges == []
+    env.step(10)
+    env.step(11)
+    assert env.stage == 1
+    assert env.edges == []
+    env.step(65)
+    assert env.edges == [(0, 1)]
+    assert set(env.edges) != set(env.correct_edges)
 
 
 def test_wrong_but_legal_connection_continues_episode():

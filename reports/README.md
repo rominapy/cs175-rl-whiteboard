@@ -1,5 +1,7 @@
 # Evaluation reports
 
+The [December 6 report](evaluation-2026-12-06/evaluation.pdf) scores the masked PPO checkpoint on validation and on the test split. Completion and graph accuracy are 100% on both. Layout stays near 64% because hierarchy cannot see which side a child belongs on. Talking points are in [evaluation-2026-12-06/talking-points.pdf](evaluation-2026-12-06/talking-points.pdf). The December 5 PDFs describe the earlier checkpoint.
+
 The [December 4 evaluation writeup](evaluation-2026-12-04/Evaluation_Section_Update.docx)
 contains the common-environment baseline results and limitations.
 

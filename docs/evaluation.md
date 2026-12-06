@@ -165,11 +165,14 @@ stages does not imply a correct graph: use `successful_completion`, not just
 attempts to sample an empty mask. An independent runner step bound guards
 against future environment changes that fail to terminate.
 
-The initial environment rewards are zero, which does not affect random action
-selection. Final PPO comparisons still require the same cases, validity rules,
-and scoring for every policy, plus a larger frozen benchmark and uncertainty
-estimates across seeds. Compare against the deterministic baseline's report
-with its different standalone-planner scope stated clearly.
+The environment pays the shaped reward in `rl_whiteboard.envs.rewards`:
+illegal action -0.2, valid placement +0.5, correct edge +1.0, incorrect legal
+edge -0.5, plus `layout_quality_pct / 100` on a terminal step, +5.0 for
+successful completion, and -1.0 for an unsuccessful timeout. Random action
+selection still ignores that reward and samples the action mask. PPO, random,
+and rule-based episodes in the shared benchmark use the same cases, validity
+rules, and scoring. The rule-based policy remains a planner that derives BST
+edges itself. Its scope is different from an environment rollout.
 
 ## Shared evaluation pipeline and frozen dataset
 
@@ -236,19 +239,38 @@ Any later test-driven algorithm change requires disclosure and, ideally, a fresh
 holdout. The baseline validation results are development findings, not final
 PPO evidence.
 
-### Connecting PPO later
+### Saved PPO checkpoint
 
-The runner accepts `--ppo-factory package.module:function`. The function receives
-an evaluation seed and must return a callable `selector(observation, mask)`
-that returns an integer environment action ID or `None` to stop. Its observation
-and mask are copies; fixture witnesses are never passed. The factory should load
-the actual saved policy, perform no training/tuning during evaluation, apply the
-same validity-mask convention, and record checkpoint/configuration provenance.
-Choose a separate output path, and save the checkpoint checksum and training
-settings alongside that run. Evaluation seeds do not count as independent
-training seeds; compare distinct trained checkpoints separately when available.
+Train, or reload the saved agent, from the repository root:
 
-Without a supplied factory, PPO is explicitly marked pending and omitted from
-plots and numeric tables. The hook has protocol tests with a synthetic selector,
-not a real PPO checkpoint; integrating and verifying the team's actual model
-remains outstanding. No training results or PPO comparisons have been fabricated.
+```bash
+python -m rl_whiteboard.training.train_ppo --full
+python -m rl_whiteboard.training.train_ppo --eval-only --model models/ppo_seed175.zip
+python -m rl_whiteboard.evaluation.benchmark --split validation \
+  --ppo-factory rl_whiteboard.training.train_ppo:ppo_factory \
+  --output results/comparison/ppo-validation
+python -m rl_whiteboard.evaluation.plots \
+  --report results/comparison/ppo-validation/comparison.json \
+  --output results/comparison/ppo-validation/plots
+```
+
+`--full` runs the configured curriculum on the train split of
+`fixtures/evaluation_v1.json`: 40,960 steps on every 3-node training case,
+then 81,920 steps on every 3–5 node training case. Validation and test cases
+are not in those phases. The training seed is 175. `--eval-only` does not
+train. It loads the checkpoint and runs `[10, 5, 15]` on an empty board, then
+prints the action IDs, the edges the policy selected, the target edges, and
+the shared diagram scores.
+
+`ppo_factory(seed)` loads `models/ppo_seed175.zip` and returns a deterministic
+selector. The runner calls that selector with copies of the observation and
+mask. Fixture witnesses are not passed. The selector gives that mask to
+`predict`, the same way training does. An empty mask stops the episode. An
+illegal choice, if one is still emitted, is stepped and counted. It is not
+replaced with a legal or correct edge. Evaluation seeds are not extra training
+seeds. The saved run's package versions and the checkpoint SHA256 are in
+[training_results.md](training_results.md).
+
+Without `--ppo-factory`, PPO is marked pending and omitted from plots and
+numeric tables. The December 4 package was produced that way. The validation
+command above is the run that includes this checkpoint.

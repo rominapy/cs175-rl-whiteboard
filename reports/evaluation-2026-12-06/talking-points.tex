@@ -1,0 +1,60 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{enumitem}
+\setlist[enumerate]{itemsep=0.7em, topsep=0.4em, leftmargin=1.4em}
+
+\begin{document}
+\thispagestyle{empty}
+\begin{center}
+{\Large Talking points}\\[0.3em]
+CS 175 Team 3 \quad December 6, 2026\\[0.2em]
+Say the result first. Then these four points, in this order.
+\end{center}
+
+\vspace{0.4em}
+\noindent\textbf{Open with this.}
+One PPO checkpoint completes every validation diagram and every test diagram.
+Graph accuracy is 100\%, against about 73\% for random and 100\% for the
+rule-based planner. Layout is better than random and far from the planner.
+More training will not close that gap.
+
+\begin{enumerate}
+\item \textbf{The graph targets are met, on both splits.}
+Validation completion is 100\% (540/540), against 2.0\% for random.
+Test completion is 100\% (540/540), against 2.4\% for random.
+That clears 80\% completion and the 20-point margin.
+Graph accuracy is 100\% on both splits. Invalid actions are 0.
+Balanced trees and five-node boards are included. The December 5 checkpoint
+was at 31.5\% completion and 7{,}990 invalid actions. This is the replacement.
+
+\item \textbf{Layout is the remaining result, and hierarchy is the reason.}
+Validation layout is 63.5\%. Test layout is 64.8\%. The planner is 98.4\%.
+Random is about 57\%. Spacing and crossings are already close to the planner.
+Hierarchy is about 0.19, against 1.0 for the planner.
+A correct graph is not a readable placement.
+
+\item \textbf{The policy cannot see which side a child belongs on.}
+Hierarchy needs the child below its parent and on the side the keys require.
+The observation has the target edges between slots. It does not have the keys.
+A left chain and a right chain have the same slot edges and demand opposite sides.
+The policy completes both. Left-chain layout is about 71\%. Right-chain layout
+is 58\% on validation and 65\% on test.
+Solving ``place the child lower'' and guessing the side puts layout in the
+mid-70s. It does not produce 98\%.
+Putting the side into the observation would be a new method, after the test
+split has already been seen.
+
+\item \textbf{The agent chooses the edges, and on the sanity case it chooses the right ones.}
+On $[10, 5, 15]$ it drew $(10, 5)$ and $(10, 15)$. Those are the target edges.
+The environment does not draw them. Hierarchy on that drawing is 0:
+the children are not below the parent on the correct side.
+\end{enumerate}
+
+\vspace{0.6em}
+\noindent\textbf{If asked what we are not claiming.}
+One training seed. The bootstrap bars are variation across cases, and the
+100\% intervals are degenerate. We are not saying the diagrams match the
+planner's geometry. The test split was run after the method was frozen.
+The checkpoint was not changed after seeing it.
+
+\end{document}

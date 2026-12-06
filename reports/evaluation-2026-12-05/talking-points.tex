@@ -1,0 +1,52 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{enumitem}
+\setlist[enumerate]{itemsep=0.7em, topsep=0.4em, leftmargin=1.4em}
+
+\begin{document}
+\thispagestyle{empty}
+\begin{center}
+{\Large Talking points}\\[0.3em]
+CS 175 Team 3 \quad December 5, 2026\\[0.2em]
+Say the result first. Then these four points, in this order.
+\end{center}
+
+\vspace{0.4em}
+\noindent\textbf{Open with this.}
+On the frozen validation set, one PPO checkpoint completes 31.5\% of diagrams,
+against 2.0\% for random and 100\% for the rule-based planner.
+Layout is better than random. Graph accuracy is not.
+
+\begin{enumerate}
+\item \textbf{The proposal target is only half met.}
+We are about 29 points above random on completion, which clears the 20-point goal.
+We are at 31.5\%, not the 80\% completion goal.
+Graph accuracy is 72.0\% for PPO and 73.4\% for random.
+
+\item \textbf{The policy does not generalize across tree shape.}
+Completion is 59\% on left chains, 44\% on right chains, 22\% on shuffled sequences,
+and 0\% on balanced trees (0 of 135 episodes).
+The trainer did see a balanced case.
+Success is concentrated on chains. We are not saying the agent learned to draw BSTs.
+
+\item \textbf{Five-node boards are unsolved, and most failures are illegal actions.}
+Completion is 52.8\% at 3 nodes, 41.7\% at 4, and 0\% at 5.
+With obstacles, that is 45.8\%, 33.3\%, and 0\%.
+PPO made 7{,}990 invalid actions because it does not use the action mask.
+Random, which samples the mask, made none.
+The boards are feasible: the rule-based planner solved all 108 validation cases.
+
+\item \textbf{The agent chooses the edges, and it sometimes chooses the wrong one.}
+On $[10, 5, 15]$ it drew $(10, 5)$ and $(5, 15)$.
+The target is $(10, 5)$ and $(10, 15)$.
+The observation does show the target adjacency, because the node keys are not otherwise visible.
+The environment does not draw those edges for the policy.
+\end{enumerate}
+
+\vspace{0.6em}
+\noindent\textbf{If asked what we are not claiming.}
+One training seed. Validation only. The test split is untouched.
+The bootstrap bars are variation across cases, not across trained models.
+The next honest step is to freeze the method and run the test split, not to tune on it.
+
+\end{document}

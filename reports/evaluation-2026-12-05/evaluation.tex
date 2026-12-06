@@ -1,0 +1,273 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=0.85in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{
+  {../../results/comparison/ppo-validation/plots/}
+  {../../docs/figures/}
+  {../../results/comparison/ppo-validation/examples/validation-n5-o8-left_chain-00/}
+}
+
+\title{Evaluation results\\[0.4em]
+\large PPO, random, and rule-based BST diagrams}
+\author{CS 175 Team 3: Ivan Yu, Adhvaith Ravi, and Romina Pouya}
+\date{December 5, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\section{What was measured}
+
+We ask whether a PPO policy can draw a correct binary search tree on an
+\(8\times 8\) board. The frozen set has 324 feasible cases, 108 each in train,
+validation, and test. Each split has three cases for every combination of 3, 4,
+or 5 nodes, 0, 4, or 8 obstacles, and four generation families (balanced, left
+chain, right chain, shuffled). Nonempty obstacle layouts and full insertion
+sequences do not repeat across splits. Empty boards and tree shapes can.
+
+All three policies were scored in the same \texttt{WhiteboardEnv} on the
+108 validation cases. Random and PPO used seeds 175--179, so each has 540
+episodes. The rule-based planner is deterministic and was run once per case.
+The step limit is 30. Illegal actions are counted and are not repaired.
+The test split has not been run.
+
+PPO was not trained during this evaluation. The numbers below load
+\texttt{models/ppo\_seed175.zip}
+(SHA256 \texttt{cca6f805\ldots f77f88}).
+That checkpoint was trained once, with seed 175, for 40{,}960 steps:
+20{,}480 on the empty three-node training case, then 20{,}480 on three
+training cases with obstacles and 3, 4, and 5 nodes.
+The packages were NumPy 2.5.5, Gymnasium 1.4.0, Stable-Baselines3 2.9.2,
+and PyTorch 2.15.0.
+Seeds 175--179 are evaluation seeds for this one checkpoint. They are not
+five independent training runs.
+
+The reward on each step is one of \(-0.2\) (illegal action), \(+0.5\) (valid
+placement), \(+1.0\) (correct edge), or \(-0.5\) (legal but incorrect edge).
+A terminal step also adds layout quality on a 0--1 scale, \(+5\) for a
+successfully completed diagram, or \(-1\) if the step limit ends an
+unsuccessful episode. The environment does not insert the correct parent.
+An edge is stored only when the policy emits a connection action.
+The observation does include the target adjacency, because the node keys
+themselves are not in the observation. That adjacency is the task
+specification, not an automatically drawn edge.
+
+Dataset SHA256:
+\texttt{9ea294ebfe41aa12a2453652641a759eb9ced946a27ee8fc760cbd706f09090b}.
+
+\section{Validation results}
+
+Completion means the exact target graph and valid placements. Graph accuracy
+is required-item recall, so an incomplete diagram can still score well.
+Layout quality averages spacing, hierarchy, and crossings. The three numbers
+have to be read together.
+
+\begin{table}[H]
+\centering
+\caption{Validation, all 108 cases. Intervals are 95\% case-cluster
+bootstrap intervals from 1{,}000 resamples. They describe this generated
+set. They are not uncertainty across training seeds. The rule-based
+interval is degenerate because every case succeeded.}
+\label{tab:overall}
+\begin{tabular}{lrrr}
+\toprule
+ & Random & Rule-based & PPO \\
+\midrule
+Episodes & 540 & 108 & 540 \\
+Correct diagrams & 11 & 108 & 170 \\
+Completion (\%) & 2.04 & 100.00 & 31.48 \\
+\quad 95\% interval & 0.93--3.15 & 100--100 & 23.15--39.81 \\
+Graph accuracy (\%) & 73.44 & 100.00 & 72.03 \\
+\quad 95\% interval & 72.77--74.16 & 100--100 & 66.76--76.91 \\
+Layout quality (\%) & 57.09 & 98.37 & 68.14 \\
+\quad 95\% interval & 55.75--58.53 & 97.65--99.01 & 65.45--70.56 \\
+Invalid actions & 0 & 0 & 7990 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+PPO finishes more diagrams than random, by about 29 percentage points, and
+its layouts score higher. Its graph accuracy does not. The proposal's
+research target was 80\% completion and 20 percentage points above random.
+On this validation set the margin over random is past 20 points, and the
+80\% completion target is not met. The rule-based planner still solves
+every validation case, so these boards are feasible under the current rules.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{overall.png}
+\caption{Same validation inputs and environment. Error bars are the
+case-cluster intervals in Table~\ref{tab:overall}.}
+\end{figure}
+
+The learning curve for the saved run is a trailing mean of up to 100 episode
+rewards, over 4{,}720 finished episodes. The mean shaped return was 6.28.
+Return rises on the empty three-node case, drops when obstacle cases begin,
+and then climbs again.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{learning_curve.png}
+\caption{Training return for the single seed-175 checkpoint. This is not a
+validation metric.}
+\end{figure}
+
+\section{Where performance changes}
+
+\begin{table}[H]
+\centering
+\caption{By node count. Each group has 36 cases: 180 random episodes,
+180 PPO episodes, and 36 rule-based episodes. Rule-based completion is
+100\% in every group, so those columns are omitted here.}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{PPO} & \multicolumn{3}{c}{Random} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Nodes & Compl. & Graph & Layout & Compl. & Graph & Layout \\
+\midrule
+3 & 52.78 & 84.44 & 73.15 & 6.11 & 77.22 & 66.80 \\
+4 & 41.67 & 73.02 & 67.92 & 0.00 & 73.33 & 54.54 \\
+5 & 0.00 & 58.64 & 63.37 & 0.00 & 69.75 & 49.94 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+PPO completed 95 of 180 three-node episodes and 75 of 180 four-node episodes.
+It completed none of the 180 five-node episodes. Random completed 11 of 180
+three-node episodes and none of the larger ones. Random's graph accuracy
+stays near 70\% on five-node boards because legal placement puts the required
+nodes on the board. That recall is not a correct tree.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{node_count.png}
+\caption{Validation grouped by node count.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{By obstacle count, pooling 3--5 nodes. PPO invalid actions are
+1{,}870, 2{,}385, and 3{,}735 at 0, 4, and 8 obstacles.}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{PPO} & \multicolumn{3}{c}{Random} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Obstacles & Compl. & Graph & Layout & Compl. & Graph & Layout \\
+\midrule
+0 & 41.67 & 84.59 & 71.35 & 2.22 & 73.49 & 55.93 \\
+4 & 36.11 & 76.01 & 70.01 & 1.67 & 73.32 & 57.98 \\
+8 & 16.67 & 55.49 & 63.07 & 2.22 & 73.49 & 57.37 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Random completion stays near 2\% at every obstacle count. Those small
+differences do not establish an obstacle effect for the random policy.
+PPO does decline as the board gets more blocked. Restricting to boards that
+actually contain obstacles (4 or 8; 120 PPO episodes per node count),
+completion is 45.8\% at 3 nodes (55/120), 33.3\% at 4 nodes (40/120), and
+0\% at 5 nodes (0/120).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{obstacle_count.png}
+\caption{Validation grouped by 0, 4, or 8 blocked cells
+(0\%, 6.25\%, and 12.5\% of the board).}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{By generation family. Each family has 135 random and PPO episodes
+and 27 rule-based episodes. Rule-based completion is 100\% in every family.}
+\begin{tabular}{lrrrr}
+\toprule
+Family & PPO compl. & PPO graph & PPO layout & Random compl. \\
+\midrule
+Balanced & 0.00 & 57.54 & 72.58 & 6.67 \\
+Left chain & 59.26 & 88.34 & 71.07 & 0.00 \\
+Right chain & 44.44 & 75.74 & 61.76 & 0.00 \\
+Shuffled & 22.22 & 66.51 & 67.17 & 1.48 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{generation_family.png}
+\caption{Validation grouped by how the insertion sequence was generated.}
+\end{figure}
+
+The family split is the sharpest result in the table. PPO completed no
+balanced validation tree in 135 episodes, while it completed 59\% of left
+chains and 44\% of right chains. The training curriculum did include one
+empty balanced three-node case and one balanced five-node case with
+obstacles, so this is not a family the trainer never saw. It is evidence
+that success is concentrated on chain-like trees. We should not describe
+the policy as having learned a general BST layout.
+
+\section{What the policy actually draws}
+
+On the empty sanity case \([10, 5, 15]\), seed 175, the reloaded policy
+took actions 12, 48, 65, 52, and 71. It drew \((10, 5)\) and \((5, 15)\).
+The target is \((10, 5)\) and \((10, 15)\). The second edge is the policy's
+own choice. Graph accuracy was 80\%, layout quality 83.3\%, the episode
+terminated, and the diagram was not a successful completion. No action was
+illegal. This is the check that PPO selects connections rather than
+receiving a finished correct diagram.
+
+The matched examples were chosen by input stratum before looking at
+outcomes: a three-node empty board, a four-node board with four obstacles,
+and a five-node left chain with eight obstacles. The figure is the five-node
+case at the first recorded seed, 175.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{matched.png}
+\caption{Validation case \texttt{validation-n5-o8-left\_chain-00}, seed 175,
+chosen by stratum rather than by outcome. At that seed PPO used 30 actions,
+23 of them illegal, with 77.8\% graph accuracy and 65.2\% layout quality.
+It did not complete the diagram. The rule-based planner did.}
+\end{figure}
+
+On the other two preselected cases at seed 175, PPO also failed to complete
+the diagram. The empty three-node case scored 80\% graph accuracy and
+83.3\% layout quality in 5 legal actions. The four-node obstacle case scored
+85.7\% graph accuracy and 68.0\% layout quality in 7 legal actions.
+
+Successful PPO episodes take about 5.9 actions. Unsuccessful ones take
+about 26.3, close to the step limit, because the policy does not use the
+action mask. Random, which samples the mask, has zero invalid actions and
+about 7 actions on its failures. With only legal actions the stage structure
+takes exactly \(2n-1\) actions, so action count is a weak efficiency
+comparison. The invalid-action count is the informative one.
+
+\section{What we can and cannot say}
+
+The validation evidence supports four claims. The saved policy completes
+more diagrams than random and scores higher on layout. It does not beat
+random on graph accuracy. It does not solve five-node boards, and it does
+not solve balanced trees in this set. A deterministic planner still solves
+the whole validation split, so the failures are policy failures rather than
+impossible boards.
+
+We cannot claim the proposal target of 80\% completion. We cannot claim a
+gain on graph structure. The 7{,}990 invalid actions are a property of this
+PPO implementation: it samples the full discrete action space, including
+actions the mask marks illegal. We also cannot treat the bootstrap intervals
+as uncertainty over training. There is one checkpoint. Case generation
+conditions obstacles on a feasible witness, so the set can favor simpler
+layouts, and straight edges may pass through obstacles under the current
+node-only validity rule. Different numeric labels can encode the same target
+adjacency. The 100\% rule-based rate is not a guarantee outside this set.
+
+The test split is still untouched. The next measurement, after the method
+is frozen, is to run the same three policies on that split with no
+test-driven changes.
+
+\end{document}
