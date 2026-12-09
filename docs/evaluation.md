@@ -232,9 +232,10 @@ Each includes both policies' PNG, GIF, HTML viewer, scores, and a selection
 manifest. Use explicit `--case-ids` to inspect other cases, including failures,
 and disclose outcome-driven choices in any final report.
 
-The new test split has been checked only for integrity/feasibility, not policy
-performance. Keep it out of tuning. Once the model and evaluation protocol are
-fixed, run the shared evaluator on `--split test` with an explicit output path.
+The test split was originally reserved during December 4 development and was
+subsequently scored in the December 6 study. It has also been used to audit the
+unchanged method. It is no longer an unseen holdout for future method changes.
+Do not tune on its results; a new observation/policy requires a fresh holdout.
 Any later test-driven algorithm change requires disclosure and, ideally, a fresh
 holdout. The baseline validation results are development findings, not final
 PPO evidence.

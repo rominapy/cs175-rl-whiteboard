@@ -161,6 +161,7 @@ def run_benchmark(cases, seeds, *, ppo_factory=None):
         raise ValueError("Use distinct nonnegative integer seeds")
     episodes = []
     skipped = []
+    policy_metadata = {}
     for case in cases:
         if (
             case["grid_size"] != GRID
@@ -181,6 +182,11 @@ def run_benchmark(cases, seeds, *, ppo_factory=None):
                     selector = rule_selector(case)
                 else:
                     selector = ppo_factory(seed)
+                    metadata = getattr(selector, "policy_metadata", None)
+                    if metadata is not None:
+                        if policy in policy_metadata and policy_metadata[policy] != metadata:
+                            raise ValueError("Policy checkpoint metadata changed during evaluation")
+                        policy_metadata[policy] = metadata
                 record = rollout(case, selector, seed=seed)
                 record.update({k: v for k, v in case.items() if k != "witness"})
                 record["policy"] = policy
@@ -200,6 +206,7 @@ def run_benchmark(cases, seeds, *, ppo_factory=None):
             for value in sorted({c[key] for c in cases if key in c})
         }
     return {
+        "policy_metadata": policy_metadata,
         "ppo_status": "included via supplied factory"
         if ppo_factory
         else "pending checkpoint and policy adapter; no PPO measurements",
@@ -281,11 +288,24 @@ def main():
         "--ppo-factory",
         help="Optional module:function returning a selector for a loaded PPO model; no training is performed",
     )
+    parser.add_argument("--ppo-checkpoint", help="Pass this path as model_path to the PPO factory")
+    parser.add_argument("--expected-model-sha256", help="Refuse evaluation if the supplied checkpoint hash differs")
     args = parser.parse_args()
+    if args.ppo_checkpoint and not args.ppo_factory:
+        parser.error("--ppo-checkpoint requires --ppo-factory")
+    if args.expected_model_sha256:
+        if not args.ppo_checkpoint:
+            parser.error("--expected-model-sha256 requires --ppo-checkpoint")
+        digest = hashlib.sha256(Path(args.ppo_checkpoint).read_bytes()).hexdigest()
+        if digest.lower() != args.expected_model_sha256.lower():
+            parser.error("Checkpoint SHA256 does not match the expected model")
     factory = None
     if args.ppo_factory:
         module, name = args.ppo_factory.split(":", 1)
         factory = getattr(importlib.import_module(module), name)
+        if args.ppo_checkpoint:
+            original_factory = factory
+            factory = lambda seed: original_factory(seed, model_path=args.ppo_checkpoint)
     cases = [c for c in load_cases(args.cases) if c["split"] == args.split]
     if not cases:
         parser.error("No cases selected")

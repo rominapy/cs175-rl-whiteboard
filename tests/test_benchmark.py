@@ -72,3 +72,13 @@ def test_matched_exports_and_plots_use_actual_report(tmp_path):
         assert item["scores"] == next(
             r["scores"] for r in report["episodes"] if r["policy"] == item["policy"]
         )
+
+
+def test_checkpoint_provenance_is_preserved():
+    def factory(seed):
+        def selector(obs, mask):
+            return None
+        selector.policy_metadata={'checkpoint_sha256':'example'}
+        return selector
+    report=run_benchmark(cases(),[175],ppo_factory=factory)
+    assert report['policy_metadata']['ppo']['checkpoint_sha256']=='example'

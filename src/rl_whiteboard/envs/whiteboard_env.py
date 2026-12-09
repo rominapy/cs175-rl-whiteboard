@@ -1,3 +1,5 @@
+from numbers import Integral
+
 import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
@@ -35,15 +37,28 @@ class WhiteboardEnv(gym.Env):
 
     def reset(self, seed=None, options=None):
         super().reset(seed=seed)
-        if options is None:
-            self.insertion_sequence = [10, 5, 15]
-            self.obstacles = []
-        else:
-            self.insertion_sequence = options.get("sequence", [10, 5, 15]) # defaults to 10 5 15
-            self.obstacles = options.get("obstacles", [])
+        options = options or {}
+        sequence = list(options.get("sequence", [10, 5, 15]))
+        correct_sequence = bst_edges(sequence)
+        if len(sequence) > MAX_NODES:
+            raise ValueError(f"At most {MAX_NODES} nodes are supported")
+        obstacles = []
+        for point in options.get("obstacles", []):
+            try:
+                x, y = point
+            except (TypeError, ValueError) as exc:
+                raise ValueError("Obstacles must be integer coordinate pairs") from exc
+            if any(isinstance(v, bool) or not isinstance(v, Integral) for v in (x, y)):
+                raise ValueError("Obstacles must be integer coordinate pairs")
+            if not (0 <= x < GRID and 0 <= y < GRID):
+                raise ValueError("Obstacle coordinates must be inside the grid")
+            cell = (int(x), int(y))
+            if cell not in obstacles:
+                obstacles.append(cell)
+        self.insertion_sequence = sequence
+        self.obstacles = obstacles
         self.nodes = {}
         self.edges = []
-        correct_sequence = bst_edges(self.insertion_sequence)
         self.correct_edges = []
         for edge in correct_sequence:
             self.correct_edges.append((self.insertion_sequence.index(edge[0]), self.insertion_sequence.index(edge[1])))

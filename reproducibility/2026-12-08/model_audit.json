@@ -1,0 +1,187 @@
+{
+  "status": "new audit reproduction, not the original reported checkpoint",
+  "checkpoint_sha256": "bfa706275809384b0e57938c81c4ed8b5e266fe459ca078921463a66ba3c1e87",
+  "original_reported_sha256": "2bbc660302ca6210c4ebd0f97066bac59758270d88f329e47adbb076a853bef4",
+  "validation": {
+    "ppo": {
+      "episode_count": 540,
+      "successful_episodes": 540,
+      "completion_rate_pct": 100.0,
+      "mean_graph_accuracy_pct": 100.0,
+      "mean_layout_quality_pct": 68.50791868515122,
+      "mean_successful_action_count": 7.0,
+      "mean_unsuccessful_action_count": null,
+      "invalid_action_count": 0,
+      "case_count": 108,
+      "case_bootstrap_95pct": {
+        "completion_rate_pct": [
+          100.0,
+          100.0
+        ],
+        "mean_graph_accuracy_pct": [
+          100.0,
+          100.0
+        ],
+        "mean_layout_quality_pct": [
+          65.87176353884566,
+          71.32618846550346
+        ]
+      }
+    },
+    "random": {
+      "episode_count": 540,
+      "successful_episodes": 11,
+      "completion_rate_pct": 2.037037037037037,
+      "mean_graph_accuracy_pct": 73.43621399176955,
+      "mean_layout_quality_pct": 57.094149162059885,
+      "mean_successful_action_count": 5.0,
+      "mean_unsuccessful_action_count": 7.041587901701323,
+      "invalid_action_count": 0,
+      "case_count": 108,
+      "case_bootstrap_95pct": {
+        "completion_rate_pct": [
+          0.9259259259259259,
+          3.1481481481481484
+        ],
+        "mean_graph_accuracy_pct": [
+          72.76878306878308,
+          74.1606554967666
+        ],
+        "mean_layout_quality_pct": [
+          55.746191131460826,
+          58.5269894700706
+        ]
+      }
+    },
+    "rule_based": {
+      "episode_count": 108,
+      "successful_episodes": 108,
+      "completion_rate_pct": 100.0,
+      "mean_graph_accuracy_pct": 100.0,
+      "mean_layout_quality_pct": 98.37281545103639,
+      "mean_successful_action_count": 7.0,
+      "mean_unsuccessful_action_count": null,
+      "invalid_action_count": 0,
+      "case_count": 108,
+      "case_bootstrap_95pct": {
+        "completion_rate_pct": [
+          100.0,
+          100.0
+        ],
+        "mean_graph_accuracy_pct": [
+          100.0,
+          100.0
+        ],
+        "mean_layout_quality_pct": [
+          97.64962231816362,
+          99.0056094423
+        ]
+      }
+    }
+  },
+  "test": {
+    "ppo": {
+      "episode_count": 540,
+      "successful_episodes": 540,
+      "completion_rate_pct": 100.0,
+      "mean_graph_accuracy_pct": 100.0,
+      "mean_layout_quality_pct": 67.79947846197005,
+      "mean_successful_action_count": 7.0,
+      "mean_unsuccessful_action_count": null,
+      "invalid_action_count": 0,
+      "case_count": 108,
+      "case_bootstrap_95pct": {
+        "completion_rate_pct": [
+          100.0,
+          100.0
+        ],
+        "mean_graph_accuracy_pct": [
+          100.0,
+          100.0
+        ],
+        "mean_layout_quality_pct": [
+          65.27522328839866,
+          70.24400112525329
+        ]
+      }
+    },
+    "random": {
+      "episode_count": 540,
+      "successful_episodes": 13,
+      "completion_rate_pct": 2.4074074074074074,
+      "mean_graph_accuracy_pct": 73.55144032921811,
+      "mean_layout_quality_pct": 57.51270642732813,
+      "mean_successful_action_count": 5.0,
+      "mean_unsuccessful_action_count": 7.0493358633776095,
+      "invalid_action_count": 0,
+      "case_count": 108,
+      "case_bootstrap_95pct": {
+        "completion_rate_pct": [
+          1.2962962962962963,
+          3.523148148148144
+        ],
+        "mean_graph_accuracy_pct": [
+          72.85947971781307,
+          74.28395061728395
+        ],
+        "mean_layout_quality_pct": [
+          56.081972834558954,
+          58.92370936933611
+        ]
+      }
+    },
+    "rule_based": {
+      "episode_count": 108,
+      "successful_episodes": 108,
+      "completion_rate_pct": 100.0,
+      "mean_graph_accuracy_pct": 100.0,
+      "mean_layout_quality_pct": 98.37281545103639,
+      "mean_successful_action_count": 7.0,
+      "mean_unsuccessful_action_count": null,
+      "invalid_action_count": 0,
+      "case_count": 108,
+      "case_bootstrap_95pct": {
+        "completion_rate_pct": [
+          100.0,
+          100.0
+        ],
+        "mean_graph_accuracy_pct": [
+          100.0,
+          100.0
+        ],
+        "mean_layout_quality_pct": [
+          97.64962231816362,
+          99.0056094423
+        ]
+      }
+    }
+  },
+  "untrained_positive_gain_control": {
+    "episode_count": 108,
+    "successful_episodes": 108,
+    "completion_rate_pct": 100.0,
+    "mean_graph_accuracy_pct": 100.0,
+    "mean_layout_quality_pct": 63.669499214829955,
+    "mean_successful_action_count": 7.0,
+    "mean_unsuccessful_action_count": null,
+    "invalid_action_count": 0,
+    "case_count": 108,
+    "case_bootstrap_95pct": {
+      "completion_rate_pct": [
+        100.0,
+        100.0
+      ],
+      "mean_graph_accuracy_pct": [
+        100.0,
+        100.0
+      ],
+      "mean_layout_quality_pct": [
+        61.0672685172623,
+        65.98320644702517
+      ]
+    }
+  },
+  "training_finished_episodes": 19920,
+  "mean_training_reward": 6.350943952525602,
+  "learned_edge_gain": 4.8005547523498535
+}

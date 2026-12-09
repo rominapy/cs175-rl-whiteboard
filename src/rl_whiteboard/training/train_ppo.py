@@ -9,6 +9,7 @@ from pathlib import Path
 import gymnasium as gym
 import matplotlib
 import numpy as np
+import torch
 from sb3_contrib import MaskablePPO
 from sb3_contrib.common.wrappers import ActionMasker
 from stable_baselines3.common.monitor import Monitor
@@ -358,6 +359,8 @@ def train(config, *, output_dir, model_path, timesteps=None, full=False):
     planned, n_steps, batch_size = _phase_plan(config, timesteps, full)
     output_dir = Path(output_dir)
     model_path = Path(model_path)
+    if not model_path.suffix:
+        model_path = Path(str(model_path) + ".zip")
     output_dir.mkdir(parents=True, exist_ok=True)
     model_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -417,6 +420,9 @@ def train(config, *, output_dir, model_path, timesteps=None, full=False):
     save_learning_curve(episode_rewards, curve_path)
     _write_json(output_dir / "comparison.json", comparison)
     manifest = {
+        "model_sha256": file_sha256(model_path),
+        "dataset_sha256": file_sha256(cases_path(config)),
+        "torch_num_threads": torch.get_num_threads(),
         "seed": seed,
         "timesteps": total_steps,
         "phases": phases_run,
@@ -447,7 +453,7 @@ def default_model_path(config):
 _MODEL_CACHE = {}
 
 
-def ppo_factory(seed):
+def ppo_factory(seed, *, model_path=None):
     """Return a masked selector for the saved checkpoint.
 
     The benchmark calls this once per evaluation seed. The policy is
@@ -459,17 +465,25 @@ def ppo_factory(seed):
     if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
         raise ValueError("seed must be a nonnegative integer")
     config = load_config(default_config_path())
-    path = default_model_path(config)
-    key = str(path.resolve())
+    path = Path(model_path) if model_path is not None else default_model_path(config)
+    if not path.is_file():
+        raise FileNotFoundError(f"No checkpoint at {path}")
+    digest = file_sha256(path)
+    key = (str(path.resolve()), digest)
     if key not in _MODEL_CACHE:
-        if not path.is_file():
-            raise FileNotFoundError(f"No checkpoint at {path}")
-        _MODEL_CACHE[key] = MaskablePPO.load(key, device="cpu")
+        _MODEL_CACHE[key] = MaskablePPO.load(str(path), device="cpu")
     model = _MODEL_CACHE[key]
 
     def selector(observation, mask):
         return _predict_masked(model, observation, mask)
 
+    selector.policy_metadata = {
+        "checkpoint_path": str(path.resolve()),
+        "checkpoint_sha256": digest,
+        "policy_class": type(model.policy).__name__,
+        "versions": package_versions(),
+        "inference": "deterministic masked inference from one checkpoint",
+    }
     return selector
 
 

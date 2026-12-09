@@ -11,7 +11,22 @@ contains the common-environment baseline results and limitations.
 - [Overall comparison plot](evaluation-2026-12-04/validation_results/plots/overall.png)
 - [Matched examples and playback](evaluation-2026-12-04/validation_results/examples)
 
-These are validation results. PPO remains pending, and final test policy
-performance has not been measured. The measurement code revision is recorded
+The December 4 package is historical: it contains validation baselines only,
+before PPO was available. The December 6 report includes the original reported
+PPO comparisons. The [December 8 reproduction archive](../reproducibility/2026-12-08/README.md)
+contains a separately trained, preserved model and measured outputs; its layout
+scores differ from the original report and must not be substituted silently. The measurement code revision is recorded
 in the comparison JSON. Paths in the example manifest are relative to
 `validation_results/`; download HTML playback files to open them offline.
+
+## Rebuild the latest report
+
+Install [Tectonic](https://tectonic-typesetting.github.io/) and run from the repository root:
+
+```bash
+python scripts/build_evaluation_report.py --output /tmp/cs175-report-build
+```
+
+All seven figure assets are versioned alongside the source. The compiler may
+download TeX packages on its first run. The December 8 verification addendum
+preserves the original tables and distinguishes the newly reproduced results.

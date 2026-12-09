@@ -173,7 +173,16 @@ playback files stay in ignored `results/` alongside the evaluation outputs.
 ## Shared baseline evaluation
 
 The frozen `fixtures/evaluation_v1.json` contains 324 feasible cases, split evenly
-into train, validation, and test sets. Test policy performance has not been run.
+into train, validation, and test sets. Validation and test were evaluated in the
+December 6 report and the December 8 independent reproduction; the test split is
+now exposed and must not be used to tune a new method.
+
+The [reproduction archive](reproducibility/2026-12-08/README.md) contains a saved
+checkpoint, full comparison outputs, and replay commands with SHA256 verification.
+It is a new run: its layout scores differ from the original report. The original
+checkpoint remains unavailable. An untrained architecture control also achieves
+perfect graph completion, so that metric alone does not establish learned BST
+relationships. See the archive for the control and the observation limitation.
 
 ```bash
 python -m rl_whiteboard.evaluation.benchmark --split validation --output results/comparison/validation

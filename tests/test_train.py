@@ -116,6 +116,11 @@ def test_tiny_train_reloads(tmp_path):
     assert manifest["timesteps"] == 64
     assert manifest["phases"][0]["case_ids"] == ["train-balanced-3", "train-left-3"]
     assert manifest["seed"] == 175
+    from rl_whiteboard.training.train_ppo import file_sha256
+
+    assert manifest["model_sha256"] == file_sha256(model_path)
+    assert len(manifest["dataset_sha256"]) == 64
+    assert manifest["torch_num_threads"] > 0
     assert "stable-baselines3" in manifest["versions"]
     assert "sb3-contrib" in manifest["versions"]
     assert (tmp_path / "ppo" / "run.json").is_file()
@@ -127,3 +132,10 @@ def test_tiny_train_reloads(tmp_path):
     loaded = MaskablePPO.load(str(model_path), device="cpu")
     assert loaded.num_timesteps == 64
     assert loaded.policy.edge_gain.shape == (1,)
+
+
+def test_missing_original_is_not_silently_replaced(tmp_path):
+    from rl_whiteboard.training.train_ppo import ppo_factory
+
+    with pytest.raises(FileNotFoundError):
+        ppo_factory(175, model_path=tmp_path / 'absent.zip')

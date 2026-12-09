@@ -93,3 +93,29 @@ The checkpoint above was loaded and scored on all 108 test cases. Same seeds, 17
 The PPO layout interval is 62.2% to 67.1%. Completion and graph accuracy were 100% on every test case, so those intervals are degenerate. PPO hierarchy was 0.201, spacing 0.807, and crossing 0.935. Random was 0.048, 0.793, and 0.885. The planner was 1.000, 0.951, and 1.000.
 
 Completion and graph accuracy are 100% at 3, 4, and 5 nodes, at 0, 4, and 8 obstacles, and on balanced, left-chain, right-chain, and shuffled trees. Invalid actions are 0 in every group. Layout quality is 72.7% at 3 nodes, 59.3% at 4, and 62.4% at 5. By family it is 59.6% balanced, 71.8% left chain, 64.9% right chain, and 62.8% shuffled.
+
+## December 8 verification and controls
+
+The original checkpoint and raw PPO outputs were not available in the fetched
+repository. A separate full reproduction has now been archived with its weights,
+training manifest, and validation/test episode outputs in
+[the reproduction package](../reproducibility/2026-12-08/README.md).
+It reproduces 100% graph completion, but yields 68.51% validation and 67.80% test
+layout quality rather than the original 63.49% and 64.77%. The earlier tables
+remain the original reported measurements; they have not been silently replaced.
+
+A seeded, untrained policy with manually positive target-edge gain also completes
+108/108 validation cases, with 54.92% layout quality. This control shows that
+perfect graph completion can arise from the explicit target-adjacency prior
+without optimization. Do not interpret the completion target alone as evidence
+of learned BST relationships. Learning claims require placement-quality evidence
+and appropriate controls. The current observations cannot distinguish opposite
+left/right chains, which limits what any policy can learn about horizontal order.
+
+The environment now normalizes JSON obstacle lists to tuple cells internally.
+Existing benchmarks already passed tuples, so this bug fix preserves their
+semantics. Future training manifests record model/dataset checksums and torch
+thread count; common-evaluator outputs record the selected model checksum and
+policy class. The report source now uses versioned figures extracted from the
+historical PDF, preserving the original illustrations rather than substituting
+reproduction plots.

@@ -248,3 +248,33 @@ def test_duplicate_keys_rejected():
     env = WhiteboardEnv()
     with pytest.raises(ValueError):
         env.reset(options={"sequence": [10, 5, 10]})
+
+@pytest.mark.parametrize('obstacles', [[[0, 0]], [(0, 0)], np.array([[0, 0]])])
+def test_json_and_tuple_obstacles_have_identical_semantics(obstacles):
+    env = WhiteboardEnv()
+    obs, _ = env.reset(options={'sequence': [10, 5, 15], 'obstacles': obstacles})
+    assert obs[0] == 0.5
+    assert not env.action_masks()[0]
+    _, reward, _, _, info = env.step(0)
+    assert not env.nodes
+    assert info['invalid_action_count'] == 1
+    assert reward == pytest.approx(-0.2)
+
+
+@pytest.mark.parametrize('obstacles', [[[8, 0]], [[-1, 0]], [[0.5, 0]], [[True, 0]], [[0]], [None]])
+def test_bad_obstacles_rejected_before_encoding(obstacles):
+    with pytest.raises(ValueError):
+        WhiteboardEnv().reset(options={'obstacles': obstacles})
+
+
+def test_reset_copies_inputs_and_limits_node_count():
+    sequence = [10, 5, 15]
+    obstacles = [[0, 0]]
+    env = WhiteboardEnv()
+    env.reset(options={'sequence': sequence, 'obstacles': obstacles})
+    sequence[0] = 100
+    obstacles[0][0] = 7
+    assert env.insertion_sequence == [10, 5, 15]
+    assert env.obstacles == [(0, 0)]
+    with pytest.raises(ValueError):
+        env.reset(options={'sequence': [1, 2, 3, 4, 5, 6]})

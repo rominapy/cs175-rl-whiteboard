@@ -1,0 +1,41 @@
+{
+  "provenance": "Losslessly extracted embedded figures from the historical December 6 PDF before adding the audit note; no audit-trained plots substituted",
+  "historical_pdf_sha256": "893753933f52e0810900ef6c8602b1c388fa8174ef49cf43d188c77141a25b8c",
+  "assets": [
+    {
+      "file": "validation_overall.png",
+      "source_page": 2,
+      "sha256": "9a326518d7132c2cf0acab18c9ac618310d96e3c06a24f419f10d952763cfcbf"
+    },
+    {
+      "file": "learning_curve.png",
+      "source_page": 3,
+      "sha256": "8a124707528ec9b2be8592a650ef54ad1e8b1d91802acfd2e05e0b989f29a123"
+    },
+    {
+      "file": "validation_node_count.png",
+      "source_page": 4,
+      "sha256": "465149248e9de1b753075ff4182c5ea3b0aa0a4ec5289105ff11b9af948da36c"
+    },
+    {
+      "file": "validation_obstacle_count.png",
+      "source_page": 5,
+      "sha256": "8ce6f9eee8279ccb46d09930946249bd935ae92281f868d2032567df1e3fa27a"
+    },
+    {
+      "file": "validation_generation_family.png",
+      "source_page": 5,
+      "sha256": "a5888449ee885e9e6907ff0917b347c7ed493e04eee9703c85b41ab4895b9847"
+    },
+    {
+      "file": "validation_matched.png",
+      "source_page": 6,
+      "sha256": "fc42da4bb9a28a75462157d04a032f44f43f6996c0d5c2664141f0538d0c8ac2"
+    },
+    {
+      "file": "test_overall.png",
+      "source_page": 7,
+      "sha256": "8ac378f157a3fee9f5d147bf31872f1ac9aab14b251018cad0c966f11f55ec6f"
+    }
+  ]
+}

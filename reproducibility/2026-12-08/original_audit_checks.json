@@ -1,0 +1,129 @@
+{
+  "dataset_sha256": "9ea294ebfe41aa12a2453652641a759eb9ced946a27ee8fc760cbd706f09090b",
+  "split_counts": {
+    "train": 108,
+    "validation": 108,
+    "test": 108
+  },
+  "training_ids": {
+    "alpha": 36,
+    "beta": 108
+  },
+  "json_obstacle_check": {
+    "occupancy_at_blocked_cell": 0.5,
+    "placement_mask_at_blocked_cell": true,
+    "node_placed_on_blocked_cell": true
+  },
+  "opposite_chain_observations_equal_by_step": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "validation_baseline_reproduction": {
+    "random": {
+      "episode_count": 540,
+      "successful_episodes": 11,
+      "completion_rate_pct": 2.037037037037037,
+      "mean_graph_accuracy_pct": 73.43621399176955,
+      "mean_layout_quality_pct": 57.094149162059885,
+      "mean_successful_action_count": 5.0,
+      "mean_unsuccessful_action_count": 7.041587901701323,
+      "invalid_action_count": 0,
+      "case_count": 108,
+      "case_bootstrap_95pct": {
+        "completion_rate_pct": [
+          0.9259259259259259,
+          3.1481481481481484
+        ],
+        "mean_graph_accuracy_pct": [
+          72.76878306878308,
+          74.1606554967666
+        ],
+        "mean_layout_quality_pct": [
+          55.746191131460826,
+          58.5269894700706
+        ]
+      }
+    },
+    "rule_based": {
+      "episode_count": 108,
+      "successful_episodes": 108,
+      "completion_rate_pct": 100.0,
+      "mean_graph_accuracy_pct": 100.0,
+      "mean_layout_quality_pct": 98.37281545103639,
+      "mean_successful_action_count": 7.0,
+      "mean_unsuccessful_action_count": null,
+      "invalid_action_count": 0,
+      "case_count": 108,
+      "case_bootstrap_95pct": {
+        "completion_rate_pct": [
+          100.0,
+          100.0
+        ],
+        "mean_graph_accuracy_pct": [
+          100.0,
+          100.0
+        ],
+        "mean_layout_quality_pct": [
+          97.64962231816362,
+          99.0056094423
+        ]
+      }
+    }
+  },
+  "test_baseline_reproduction": {
+    "random": {
+      "episode_count": 540,
+      "successful_episodes": 13,
+      "completion_rate_pct": 2.4074074074074074,
+      "mean_graph_accuracy_pct": 73.55144032921811,
+      "mean_layout_quality_pct": 57.51270642732813,
+      "mean_successful_action_count": 5.0,
+      "mean_unsuccessful_action_count": 7.0493358633776095,
+      "invalid_action_count": 0,
+      "case_count": 108,
+      "case_bootstrap_95pct": {
+        "completion_rate_pct": [
+          1.2962962962962963,
+          3.523148148148144
+        ],
+        "mean_graph_accuracy_pct": [
+          72.85947971781307,
+          74.28395061728395
+        ],
+        "mean_layout_quality_pct": [
+          56.081972834558954,
+          58.92370936933611
+        ]
+      }
+    },
+    "rule_based": {
+      "episode_count": 108,
+      "successful_episodes": 108,
+      "completion_rate_pct": 100.0,
+      "mean_graph_accuracy_pct": 100.0,
+      "mean_layout_quality_pct": 98.37281545103639,
+      "mean_successful_action_count": 7.0,
+      "mean_unsuccessful_action_count": null,
+      "invalid_action_count": 0,
+      "case_count": 108,
+      "case_bootstrap_95pct": {
+        "completion_rate_pct": [
+          100.0,
+          100.0
+        ],
+        "mean_graph_accuracy_pct": [
+          100.0,
+          100.0
+        ],
+        "mean_layout_quality_pct": [
+          97.64962231816362,
+          99.0056094423
+        ]
+      }
+    }
+  },
+  "original_checkpoint_available": false
+}

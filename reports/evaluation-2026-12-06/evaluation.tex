@@ -108,7 +108,7 @@ sits in that gap. It does not reach the planner.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{../../results/comparison/ppo-validation/plots/overall.png}
+\includegraphics[width=\textwidth]{assets/validation_overall.png}
 \caption{Validation. Error bars are the case-cluster intervals in
 Table~\ref{tab:overall}.}
 \end{figure}
@@ -118,7 +118,7 @@ The curve is a trailing mean of up to 100 episode rewards.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.78\textwidth]{../../docs/figures/learning_curve.png}
+\includegraphics[width=0.78\textwidth]{assets/learning_curve.png}
 \caption{Training return for the single seed-175 checkpoint. This is not a
 validation metric.}
 \end{figure}
@@ -183,7 +183,7 @@ Nodes & PPO layout & Random layout \\
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{../../results/comparison/ppo-validation/plots/node_count.png}
+\includegraphics[width=\textwidth]{assets/validation_node_count.png}
 \caption{Validation by node count. The completion and graph-accuracy bars
 are at 100\% for PPO. The layout bars are not.}
 \end{figure}
@@ -207,7 +207,7 @@ the drawing stays near 63\%.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{../../results/comparison/ppo-validation/plots/obstacle_count.png}
+\includegraphics[width=\textwidth]{assets/validation_obstacle_count.png}
 \caption{Validation grouped by 0, 4, or 8 blocked cells.}
 \end{figure}
 
@@ -229,7 +229,7 @@ Shuffled & 61.88 & 57.12 \\
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{../../results/comparison/ppo-validation/plots/generation_family.png}
+\includegraphics[width=\textwidth]{assets/validation_generation_family.png}
 \caption{Validation by generation family. Left chains score higher than
 right chains. Their slot edges are the same, and the observation does not
 say which side the keys require.}
@@ -260,7 +260,7 @@ picture of a correct graph with hierarchy 0.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{../../results/comparison/ppo-validation/examples/validation-n3-o0-balanced-00/matched.png}
+\includegraphics[width=\textwidth]{assets/validation_matched.png}
 \caption{Validation case \texttt{validation-n3-o0-balanced-00}, seed 175.
 PPO completed the graph in 5 legal actions. Hierarchy was 0 and layout
 quality was 66.7\%. The rule-based planner completed the same graph with
@@ -304,7 +304,7 @@ Invalid actions & 0 & 0 & 0 \\
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{../../results/comparison/ppo-test/plots/overall.png}
+\includegraphics[width=\textwidth]{assets/test_overall.png}
 \caption{Test split. These are different cases from the validation figure.
 Completion and graph accuracy match because both are saturated.
 Layout does not match case by case.}
@@ -343,5 +343,36 @@ may pass through obstacles under the current node-only validity rule.
 Different numeric labels can encode the same target adjacency.
 The test split was scored after the method was frozen, and the checkpoint
 was not changed afterward.
+
+
+\section{Independent verification on December 8}
+
+The preceding tables and figures retain the original December 6 reported
+measurements. The original checkpoint was unavailable during independent
+verification. A separate 122,880-step reproduction, trained on the same train
+split with seed 175 and single-threaded CPU settings, is archived in
+\texttt{reproducibility/2026-12-08/}. It achieved 100\% graph completion but
+68.51\% validation and 67.80\% test layout quality. Those layout scores differ
+from the original tables. They must not be silently treated as the same run.
+The preserved weights, configuration and raw outputs make the new run replayable;
+the original weights and logs are still needed to resolve the discrepancy.
+
+An untrained placement network initialized with seed 175 and a connection gain
+manually set to $+0.1$ completed 108 of 108 validation graphs and scored 54.92\%
+on layout, without optimization. Each correct target edge receives a larger
+connection logit by construction. This is an architecture control, not a PPO
+training result. It shows that perfect graph completion alone does not establish
+that PPO learned BST relationships. Placement learning must be evaluated separately.
+The target-adjacency input is part of this task specification, but its direct
+connection to the action logits is a strong prior that must accompany claims
+about the learned system.
+
+The observation and policy have not been changed to add left/right information.
+Such a change would require retraining and a fresh holdout because the current
+test split has already been evaluated. The JSON obstacle-input bug found during
+verification is fixed by normalizing cells inside reset; existing benchmark
+runners already supplied tuple cells, so their placement semantics are unchanged.
+The seven figures are now packaged under \texttt{assets/}, with their extraction
+provenance recorded, so the source no longer depends on ignored result files.
 
 \end{document}
