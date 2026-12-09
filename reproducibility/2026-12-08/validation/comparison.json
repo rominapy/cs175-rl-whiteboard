@@ -152200,8 +152200,8 @@
   "dataset_sha256": "9ea294ebfe41aa12a2453652641a759eb9ced946a27ee8fc760cbd706f09090b",
   "dataset_path": "fixtures/evaluation_v1.json",
   "split": "validation",
-  "code_commit": "35ea9f91dbc43c4355642f9b7f1764b0e6bff4d6",
-  "working_tree_dirty": true,
+  "code_commit": "1180297de34a658069cde6255eabd4d400b48866",
+  "working_tree_dirty": false,
   "versions": {
     "numpy": "2.5.5",
     "gymnasium": "1.4.0",
@@ -152217,7 +152217,7 @@
       178,
       179
     ],
-    "output": "reproducibility/2026-12-08/validation",
+    "output": "/private/tmp/cs175-verified-validation",
     "ppo_factory": "rl_whiteboard.training.train_ppo:ppo_factory",
     "ppo_checkpoint": "reproducibility/2026-12-08/reproduction.zip",
     "expected_model_sha256": "bfa706275809384b0e57938c81c4ed8b5e266fe459ca078921463a66ba3c1e87"
